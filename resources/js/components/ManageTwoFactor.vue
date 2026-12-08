@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Form } from '@inertiajs/vue3';
+import { Form, usePage } from '@inertiajs/vue3';
 import { ShieldCheck } from '@lucide/vue';
 import { onUnmounted, ref } from 'vue';
 import Heading from '@/components/Heading.vue';
@@ -22,6 +22,9 @@ withDefaults(defineProps<Props>(), {
 });
 
 const { hasSetupData, clearTwoFactorAuthData } = useTwoFactorAuth();
+
+// O 2FA é obrigatório para o Administrador (D43): ele não pode desativá-lo.
+const page = usePage();
 const showSetupModal = ref<boolean>(false);
 
 onUnmounted(() => clearTwoFactorAuthData());
@@ -75,7 +78,7 @@ onUnmounted(() => clearTwoFactorAuthData());
                 }}
             </p>
 
-            <div class="relative inline">
+            <div v-if="!page.props.auth.user.eh_admin" class="relative inline">
                 <Form v-bind="disable.form()" #default="{ processing }">
                     <Button
                         variant="destructive"

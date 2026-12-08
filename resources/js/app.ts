@@ -1,5 +1,10 @@
-import { createInertiaApp } from '@inertiajs/vue3';
-import { i18nVue, trans } from 'laravel-vue-i18n';
+import { createInertiaApp, router } from '@inertiajs/vue3';
+import {
+    getActiveLanguage,
+    i18nVue,
+    loadLanguageAsync,
+    trans,
+} from 'laravel-vue-i18n';
 import { initializeTheme } from '@/composables/useAppearance';
 import AppLayout from '@/layouts/AppLayout.vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
@@ -52,6 +57,30 @@ void createInertiaApp({
         color: '#4B5563',
     },
 });
+
+// O idioma é decidido no servidor (perfil ou navegador). Se mudar, por exemplo
+// ao salvar o perfil, a tela troca de idioma sem recarregar. "success" cobre os
+// formulários (o Inertia não dispara "navigate" quando substitui a página) e
+// "navigate" cobre voltar e avançar no navegador.
+const acompanharIdioma = (novo: unknown): void => {
+    if (typeof novo === 'string' && novo !== getActiveLanguage()) {
+        void loadLanguageAsync(novo);
+        document.documentElement.lang = novo.replace('_', '-');
+    }
+};
+
+router.on('success', (event) =>
+    acompanharIdioma(event.detail.page.props.idioma),
+);
+router.on('navigate', (event) =>
+    acompanharIdioma(event.detail.page.props.idioma),
+);
+
+// Fuso do navegador, para o servidor saber o "hoje" de cada pessoa quando o
+// perfil está em "Automático" (D75).
+document.cookie = `fuso_horario=${encodeURIComponent(
+    Intl.DateTimeFormat().resolvedOptions().timeZone,
+)}; path=/; max-age=31536000; SameSite=Lax`;
 
 // This will set light / dark mode on page load...
 initializeTheme();

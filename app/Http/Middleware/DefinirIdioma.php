@@ -2,35 +2,41 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Define o idioma da requisição.
- *
- * Provisório (etapa 0): sem idioma no perfil ainda, só em ambiente local é
- * possível trocar o idioma com ?lang=pt_BR|en|es, guardado na sessão. Na
- * etapa 2 o idioma passa a vir do perfil do usuário, com o do navegador como
- * padrão (D12).
+ * Define o idioma da requisição (D12): o do perfil, se a pessoa escolheu um;
+ * senão, o do navegador (cabeçalho Accept-Language) entre os disponíveis.
  */
 class DefinirIdioma
 {
     public function handle(Request $request, Closure $next): Response
     {
-        $idiomas = config('app.idiomas');
-
-        if (App::isLocal() && in_array($request->query('lang'), $idiomas, true)) {
-            $request->session()->put('idioma', $request->query('lang'));
-        }
-
-        $idioma = $request->session()->get('idioma');
-
-        if (in_array($idioma, $idiomas, true)) {
-            App::setLocale($idioma);
-        }
+        App::setLocale(self::para($request));
 
         return $next($request);
+    }
+
+    /**
+     * Idioma de quem faz a requisição. Usado também depois de a pessoa mudar o
+     * idioma no perfil, para a resposta já sair no idioma novo.
+     */
+    public static function para(Request $request): string
+    {
+        /** @var list<string> $idiomas */
+        $idiomas = config('app.idiomas');
+
+        $usuario = $request->user();
+        $doPerfil = $usuario instanceof User ? $usuario->idioma : null;
+
+        if (in_array($doPerfil, $idiomas, true)) {
+            return $doPerfil;
+        }
+
+        return $request->getPreferredLanguage($idiomas) ?? config('app.locale');
     }
 }

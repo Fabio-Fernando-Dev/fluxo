@@ -23,6 +23,9 @@ declare module '@inertiajs/core' {
             name: string;
             auth: Auth;
             sidebarOpen: boolean;
+            idioma: string;
+            fusoHorario: string;
+            exigeDoisFatores: boolean;
             [key: string]: unknown;
         };
     }

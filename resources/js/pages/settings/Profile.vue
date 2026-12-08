@@ -2,9 +2,9 @@
 import { Form, Head, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
-import DeleteUser from '@/components/DeleteUser.vue';
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
+import SelecaoNativa from '@/components/SelecaoNativa.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -21,8 +21,22 @@ defineOptions({
     },
 });
 
+defineProps<{
+    idiomas: string[];
+    fusosHorarios: string[];
+}>();
+
 const page = usePage();
 const user = computed(() => page.props.auth.user);
+
+// Cada idioma aparece no próprio idioma, como é costume em seletores de idioma.
+const nomesDosIdiomas: Record<string, string> = {
+    pt_BR: 'Português (Brasil)',
+    en: 'English',
+    es: 'Español',
+};
+
+const fusoDoNavegador = Intl.DateTimeFormat().resolvedOptions().timeZone;
 </script>
 
 <template>
@@ -34,7 +48,9 @@ const user = computed(() => page.props.auth.user);
         <Heading
             variant="small"
             :title="$t('Perfil')"
-            :description="$t('Atualize seu nome e endereço de e-mail')"
+            :description="
+                $t('Atualize seu nome, e-mail, idioma e fuso horário')
+            "
         />
 
         <Form
@@ -71,6 +87,54 @@ const user = computed(() => page.props.auth.user);
                 <InputError class="mt-2" :message="errors.email" />
             </div>
 
+            <div class="grid gap-2">
+                <Label for="idioma">{{ $t('Idioma') }}</Label>
+                <SelecaoNativa
+                    id="idioma"
+                    name="idioma"
+                    class="mt-1"
+                    :value="user.idioma ?? ''"
+                >
+                    <option value="">
+                        {{ $t('Automático (navegador)') }}
+                    </option>
+                    <option
+                        v-for="idioma in idiomas"
+                        :key="idioma"
+                        :value="idioma"
+                    >
+                        {{ nomesDosIdiomas[idioma] ?? idioma }}
+                    </option>
+                </SelecaoNativa>
+                <InputError class="mt-2" :message="errors.idioma" />
+            </div>
+
+            <div class="grid gap-2">
+                <Label for="fuso_horario">{{ $t('Fuso horário') }}</Label>
+                <SelecaoNativa
+                    id="fuso_horario"
+                    name="fuso_horario"
+                    class="mt-1"
+                    :value="user.fuso_horario ?? ''"
+                >
+                    <option value="">
+                        {{
+                            $t('Automático (detectado: :fuso)', {
+                                fuso: fusoDoNavegador,
+                            })
+                        }}
+                    </option>
+                    <option
+                        v-for="fuso in fusosHorarios"
+                        :key="fuso"
+                        :value="fuso"
+                    >
+                        {{ fuso }}
+                    </option>
+                </SelecaoNativa>
+                <InputError class="mt-2" :message="errors.fuso_horario" />
+            </div>
+
             <div class="flex items-center gap-4">
                 <Button
                     :disabled="processing"
@@ -80,6 +144,4 @@ const user = computed(() => page.props.auth.user);
             </div>
         </Form>
     </div>
-
-    <DeleteUser />
 </template>

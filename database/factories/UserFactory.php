@@ -33,7 +33,42 @@ class UserFactory extends Factory
             'two_factor_secret' => null,
             'two_factor_recovery_codes' => null,
             'two_factor_confirmed_at' => null,
+            'eh_admin' => false,
+            'aprovado_em' => now(),
+            'desativado_em' => null,
+            'idioma' => null,
+            'fuso_horario' => null,
         ];
+    }
+
+    /**
+     * O Administrador global, já com 2FA (obrigatório para ele, D43).
+     */
+    public function admin(): static
+    {
+        return $this->withTwoFactor()->state(fn (array $attributes) => [
+            'eh_admin' => true,
+        ]);
+    }
+
+    /**
+     * Conta desativada (D35).
+     */
+    public function desativado(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'desativado_em' => now(),
+        ]);
+    }
+
+    /**
+     * Conta pendente, aguardando aprovação (D64).
+     */
+    public function pendente(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'aprovado_em' => null,
+        ]);
     }
 
     /**

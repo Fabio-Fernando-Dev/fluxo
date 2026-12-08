@@ -2,7 +2,10 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
+use App\Suporte\FusoHorario;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\App;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -42,6 +45,13 @@ class HandleInertiaRequests extends Middleware
                 'user' => $request->user(),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+            // Idioma e fuso efetivos (perfil ou navegador), definidos no servidor.
+            'idioma' => App::getLocale(),
+            'fusoHorario' => FusoHorario::da($request),
+            // Administrador ainda sem 2FA (D43): a tela de segurança mostra um aviso.
+            'exigeDoisFatores' => $request->user() instanceof User
+                && $request->user()->ehAdmin()
+                && ! $request->user()->hasEnabledTwoFactorAuthentication(),
         ];
     }
 }

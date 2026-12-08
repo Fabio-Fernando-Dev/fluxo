@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { Form, Head } from '@inertiajs/vue3';
+import { ShieldAlert } from '@lucide/vue';
 import SecurityController from '@/actions/App/Http/Controllers/Settings/SecurityController';
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { edit } from '@/routes/security';
@@ -36,6 +38,20 @@ defineOptions({
     <Head title="Configurações de segurança" />
 
     <h1 class="sr-only">{{ $t('Configurações de segurança') }}</h1>
+
+    <Alert v-if="$page.props.exigeDoisFatores" variant="destructive">
+        <ShieldAlert />
+        <AlertTitle>{{
+            $t('Ative a autenticação em dois fatores para continuar')
+        }}</AlertTitle>
+        <AlertDescription>
+            {{
+                $t(
+                    'Como Administrador, você só pode usar o sistema depois de ativar a autenticação em dois fatores.',
+                )
+            }}
+        </AlertDescription>
+    </Alert>
 
     <div class="space-y-6">
         <Heading

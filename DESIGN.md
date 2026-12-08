@@ -3,9 +3,9 @@
 Planejador de tarefas no estilo Trello.
 
 - **Stack:** Laravel 13, Inertia 3 + Vue 3 (TypeScript), SQLite, Laravel Reverb, Docker Compose
-- **Status:** em implementação: etapas 0 e 1 concluídas em 2026-12-08; próxima: etapa 2 (Usuários e Administrador)
+- **Status:** em implementação: etapas 0 a 2 concluídas em 2026-12-08; próxima: etapa 3 (Convites e links de senha)
 - **Processo:** primeiro o escopo final, depois o recorte do MVP
-- **Última atualização:** 2026-12-08 (etapa 1 concluída: eventos de domínio)
+- **Última atualização:** 2026-12-08 (etapa 2 concluída: usuários e Administrador; Q87 resolvida)
 
 ---
 
@@ -198,7 +198,7 @@ Cada etapa termina com algo que funciona e pode ser testado em localhost, com os
 |---|-------|---------|-------------------|---------------|
 | 0 ✅ | Fundação | Projeto criado com o starter kit de Vue (Laravel 13); SQLite em modo WAL; cadastro público, verificação de e-mail e "esqueci minha senha" desligados; Pest configurado; `laravel-vue-i18n` com `pt_BR.json`, `en.json`, `es.json`; datas gravadas em UTC; repositório git | D2, D6, D11, D12, D16, D18, D19, D73 | Login do kit funciona nos três idiomas; testes do kit passam |
 | 1 ✅ | Eventos de domínio | Tabela `eventos_dominio`; classe base de ação (transação + gravação do evento + despacho após confirmação) | D71 | Teste prova que mudança e evento são gravados juntos, e que uma falha desfaz os dois |
-| 2 | Usuários e Administrador | Colunas `eh_admin`, `aprovado_em`, `desativado_em`, `idioma`, `fuso_horario`; `fluxo:instalar` e `fluxo:transferir-admin`; 2FA obrigatório para o Administrador; middleware de conta ativa e aprovada; desativação completa; perfil com idioma e fuso; tela de administração de usuários | D13, D27, D28, D35, D43, D67, D72, D75 | Administrador criado por comando; usuário desativado perde o acesso na hora (testado) |
+| 2 ✅ | Usuários e Administrador | Colunas `eh_admin`, `aprovado_em`, `desativado_em`, `idioma`, `fuso_horario`; `fluxo:instalar` e `fluxo:transferir-admin`; 2FA obrigatório para o Administrador; middleware de conta ativa e aprovada; desativação completa; perfil com idioma e fuso; tela de administração de usuários | D13, D27, D28, D35, D43, D67, D72, D75 | Administrador criado por comando; usuário desativado perde o acesso na hora (testado) |
 | 3 | Convites e links de senha | Tabela `links_acesso`; gerar e revogar convites (48 h); aceitar convite → conta pendente; tela "aguardando aprovação"; aprovar/recusar; contador de pendentes; limpeza de pendentes após 7 dias; links de redefinição (4 h) | D9, D14, D25, D36, D64, D65, D66 | Fluxo completo de convite e de redefinição testado, inclusive expiração, revogação e reuso |
 | 4 | Quadros, membros e permissões | Tabelas `quadros`, `permissoes`, `papeis`, `papel_permissao`, `quadro_membros`; os quatro papéis padrão; Policies e `Gate::before` do Administrador; tela de início; criar quadro (criador vira Gerente); painel de membros; regra do último gestor | D7, D10, D20, D21, D22, D26, D30, D69, D70 | Matriz de permissões × papéis testada; Administrador sem ser membro testado; D22 testada |
 | 5 | Listas e cartões | Tabelas `listas` e `cartoes`; criar, renomear e excluir listas e cartões; tela do quadro; limites dos campos | D3 (núcleo), D37, D60, D63, D76 | CRUD completo com permissões e eventos, testado |
@@ -218,7 +218,7 @@ Cada etapa termina com algo que funciona e pode ser testado em localhost, com os
 ### Surgidas na etapa 0
 
 - **Q86: chaves de acesso (passkeys).** O starter kit trouxe login por chave de acesso, que não está neste documento. Ficou como veio, traduzido. Manter, remover ou adiar?
-- **Q87: "Excluir conta" no perfil.** O kit deixa o usuário apagar a própria conta, o que contradiz D35 (desativar e preservar o histórico). Proposta: remover na etapa 2.
+- ~~**Q87: "Excluir conta" no perfil.**~~ Resolvida na etapa 2: opção removida (D35).
 - **Q88: página inicial `/`.** Ainda é a apresentação do Laravel, traduzida só no menu. Proposta: redirecionar para o login ou para o Início.
 - **Q89: links do kit na barra lateral.** "Repositório" e "Documentação" apontam para o Laravel. Proposta: remover.
 - **Q90: formatação do `DESIGN.md`.** O formatador do kit (`npm run check`) aponta problemas de formatação neste arquivo. Formatar ou excluí-lo da checagem?
@@ -237,6 +237,18 @@ Cada etapa termina com algo que funciona e pode ser testado em localhost, com os
 - Os eventos implementam `ShouldDispatchAfterCommit`: os ouvintes só os recebem depois da confirmação da transação, mesmo com ações dentro de ações.
 - `eventos_dominio.quadro_id` não tem chave estrangeira, para o histórico sobreviver à exclusão definitiva do quadro (D39, D56). O model `EventoDominio` recusa alterações e exclusões.
 - Toda chave estrangeira para `users` precisa de `constrained('users')` explícito: com o pluralizador em português, `constrained()` deduziria `useres`. A migration de `passkeys` do kit tinha esse problema em bancos novos; corrigida e coberta por teste (`PasskeysTest`).
+
+### Notas de implementação (etapa 2)
+
+- Decisões tomadas ao aprovar a etapa: existe **reativação** de conta (ação `ReativarUsuario`); o "Excluir conta" do kit foi **removido**; a troca provisória `?lang=` foi **removida**; fluxos internos do Fortify (login, ativar/desativar 2FA, confirmar senha) **não geram eventos de domínio**.
+- `users.eh_admin` tem índice único parcial (`WHERE eh_admin = 1`): o banco recusa um segundo Administrador.
+- Login (`Fortify::authenticateUsing`) recusa conta desativada ou pendente, com mensagem. O middleware `GarantirContaAtiva` desconecta, no pedido seguinte, qualquer sessão de conta que deixou de valer (inclusive "lembrar de mim" e login por chave de acesso).
+- `ExigirDoisFatoresDoAdmin`: sem 2FA, o Administrador só acessa a tela de segurança e as rotas do 2FA; com 2FA, não pode desativá-lo (o botão some e a rota responde 403).
+- Desativar apaga as linhas da pessoa em `sessions` (driver de sessão `database`) e troca o `remember_token`. A revogação dos links de redefinição fica para a etapa 3 (`TODO` em `DesativarUsuario`).
+- Idioma: perfil → `Accept-Language` do navegador → `pt_BR`. Fuso: perfil → cookie `fuso_horario` gravado pelo front → `America/Sao_Paulo` (`App\Suporte\FusoHorario`). Os dois efetivos vão para o front nas props `idioma` e `fusoHorario`; trocar o idioma no perfil muda a tela na hora.
+- Regras de negócio recusadas lançam `App\Excecoes\AcaoRecusada` (mensagem = chave de tradução); nas requisições web, viram um aviso de erro e voltam para a tela.
+- Testes rodam com `Accept-Language: pt-BR` (`tests/TestCase.php`), porque o cliente de testes manda inglês por padrão.
+- A tela "aguardando aprovação" (D66) é da etapa 3; até lá, conta pendente é desconectada com aviso.
 
 ### Próximas rodadas
 
