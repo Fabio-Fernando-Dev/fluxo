@@ -236,7 +236,7 @@ Cada etapa termina com algo que funciona e pode ser testado em localhost, com os
 - O autor padrão é o usuário logado; `->como($usuario)` define outro, e `->peloSistema()` grava o evento sem autor (tarefas do agendador).
 - Os eventos implementam `ShouldDispatchAfterCommit`: os ouvintes só os recebem depois da confirmação da transação, mesmo com ações dentro de ações.
 - `eventos_dominio.quadro_id` não tem chave estrangeira, para o histórico sobreviver à exclusão definitiva do quadro (D39, D56). O model `EventoDominio` recusa alterações e exclusões.
-- Toda chave estrangeira para `users` precisa de `constrained('users')` explícito: com o pluralizador em português, `constrained()` deduziria `useres`. **Pendente:** a migration de `passkeys` do kit tem esse problema em bancos novos.
+- Toda chave estrangeira para `users` precisa de `constrained('users')` explícito: com o pluralizador em português, `constrained()` deduziria `useres`. A migration de `passkeys` do kit tinha esse problema em bancos novos; corrigida e coberta por teste (`PasskeysTest`).
 
 ### Próximas rodadas
 
