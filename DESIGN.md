@@ -3,9 +3,9 @@
 Planejador de tarefas no estilo Trello.
 
 - **Stack:** Laravel 13, Inertia 3 + Vue 3 (TypeScript), SQLite, Laravel Reverb, Docker Compose
-- **Status:** em implementação: etapa 0 (Fundação) concluída em 2026-12-08; próxima: etapa 1 (Eventos de domínio)
+- **Status:** em implementação: etapas 0 e 1 concluídas em 2026-12-08; próxima: etapa 2 (Usuários e Administrador)
 - **Processo:** primeiro o escopo final, depois o recorte do MVP
-- **Última atualização:** 2026-12-08 (etapa 0 concluída; pontos em aberto Q86 a Q90)
+- **Última atualização:** 2026-12-08 (etapa 1 concluída: eventos de domínio)
 
 ---
 
@@ -197,7 +197,7 @@ Cada etapa termina com algo que funciona e pode ser testado em localhost, com os
 | # | Etapa | Entrega | Decisões cobertas | Pronto quando |
 |---|-------|---------|-------------------|---------------|
 | 0 ✅ | Fundação | Projeto criado com o starter kit de Vue (Laravel 13); SQLite em modo WAL; cadastro público, verificação de e-mail e "esqueci minha senha" desligados; Pest configurado; `laravel-vue-i18n` com `pt_BR.json`, `en.json`, `es.json`; datas gravadas em UTC; repositório git | D2, D6, D11, D12, D16, D18, D19, D73 | Login do kit funciona nos três idiomas; testes do kit passam |
-| 1 | Eventos de domínio | Tabela `eventos_dominio`; classe base de ação (transação + gravação do evento + despacho após confirmação) | D71 | Teste prova que mudança e evento são gravados juntos, e que uma falha desfaz os dois |
+| 1 ✅ | Eventos de domínio | Tabela `eventos_dominio`; classe base de ação (transação + gravação do evento + despacho após confirmação) | D71 | Teste prova que mudança e evento são gravados juntos, e que uma falha desfaz os dois |
 | 2 | Usuários e Administrador | Colunas `eh_admin`, `aprovado_em`, `desativado_em`, `idioma`, `fuso_horario`; `fluxo:instalar` e `fluxo:transferir-admin`; 2FA obrigatório para o Administrador; middleware de conta ativa e aprovada; desativação completa; perfil com idioma e fuso; tela de administração de usuários | D13, D27, D28, D35, D43, D67, D72, D75 | Administrador criado por comando; usuário desativado perde o acesso na hora (testado) |
 | 3 | Convites e links de senha | Tabela `links_acesso`; gerar e revogar convites (48 h); aceitar convite → conta pendente; tela "aguardando aprovação"; aprovar/recusar; contador de pendentes; limpeza de pendentes após 7 dias; links de redefinição (4 h) | D9, D14, D25, D36, D64, D65, D66 | Fluxo completo de convite e de redefinição testado, inclusive expiração, revogação e reuso |
 | 4 | Quadros, membros e permissões | Tabelas `quadros`, `permissoes`, `papeis`, `papel_permissao`, `quadro_membros`; os quatro papéis padrão; Policies e `Gate::before` do Administrador; tela de início; criar quadro (criador vira Gerente); painel de membros; regra do último gestor | D7, D10, D20, D21, D22, D26, D30, D69, D70 | Matriz de permissões × papéis testada; Administrador sem ser membro testado; D22 testada |
@@ -229,6 +229,14 @@ Cada etapa termina com algo que funciona e pode ser testado em localhost, com os
 - Com o pluralizador em português, o Laravel deduziria a tabela `useres`; o model `User` fixa `$table = 'users'` (D83). Models novos com nome em pt-BR não precisam disso.
 - SQLite: `journal_mode=wal`, `busy_timeout=5000`, `synchronous=normal` (configuráveis por `.env`).
 - Usuário de teste local vem do seeder do kit (`php artisan db:seed`).
+
+### Notas de implementação (etapa 1)
+
+- Ações ficam em `app/Acoes/` e estendem `Acao`; eventos ficam em `app/Eventos/` e estendem `EventoDeDominio`. Cada ação tem um `executar(...)` próprio e, dentro dele, usa `$this->transacao()` e `$this->registrar(evento)`. Registrar fora de `transacao()` é recusado.
+- O autor padrão é o usuário logado; `->como($usuario)` define outro, e `->peloSistema()` grava o evento sem autor (tarefas do agendador).
+- Os eventos implementam `ShouldDispatchAfterCommit`: os ouvintes só os recebem depois da confirmação da transação, mesmo com ações dentro de ações.
+- `eventos_dominio.quadro_id` não tem chave estrangeira, para o histórico sobreviver à exclusão definitiva do quadro (D39, D56). O model `EventoDominio` recusa alterações e exclusões.
+- Toda chave estrangeira para `users` precisa de `constrained('users')` explícito: com o pluralizador em português, `constrained()` deduziria `useres`. **Pendente:** a migration de `passkeys` do kit tem esse problema em bancos novos.
 
 ### Próximas rodadas
 
