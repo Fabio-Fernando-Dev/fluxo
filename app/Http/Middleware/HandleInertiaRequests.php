@@ -52,6 +52,10 @@ class HandleInertiaRequests extends Middleware
             'exigeDoisFatores' => $request->user() instanceof User
                 && $request->user()->ehAdmin()
                 && ! $request->user()->hasEnabledTwoFactorAuthentication(),
+            // Contador ao lado de "Administração" no menu (D64).
+            'contasPendentes' => fn () => $request->user() instanceof User && $request->user()->ehAdmin()
+                ? User::whereNull('aprovado_em')->count()
+                : 0,
         ];
     }
 }

@@ -9,12 +9,21 @@ use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Recusa todo pedido de conta desativada ou pendente (D67): a pessoa é
- * desconectada na hora e volta ao login com um aviso. Cobre a sessão, o
- * "lembrar de mim" e o login por chave de acesso.
+ * Garante que só contas ativas e aprovadas usem o sistema (D66, D67). Cobre a
+ * sessão, o "lembrar de mim" e o login por chave de acesso.
+ *
+ * - Conta desativada: é desconectada na hora e volta ao login com um aviso.
+ * - Conta pendente: continua conectada, mas só vê a tela de espera (e pode sair).
  */
 class GarantirContaAtiva
 {
+    /**
+     * Rotas que a conta pendente pode usar.
+     *
+     * @var list<string>
+     */
+    private const ROTAS_DA_CONTA_PENDENTE = ['aguardando-aprovacao', 'logout'];
+
     public function handle(Request $request, Closure $next): Response
     {
         $usuario = Auth::guard('web')->user();
@@ -23,14 +32,20 @@ class GarantirContaAtiva
             return $next($request);
         }
 
-        $aviso = $usuario->estaAtivo()
-            ? __('Esta conta ainda aguarda a aprovação do Administrador.')
-            : __('Esta conta está desativada.');
+        if (! $usuario->estaAtivo()) {
+            Auth::guard('web')->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
 
-        Auth::guard('web')->logout();
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
+            return redirect()->route('login')->with('status', __('Esta conta está desativada.'));
+        }
 
-        return redirect()->route('login')->with('status', $aviso);
+        if ($request->routeIs(...self::ROTAS_DA_CONTA_PENDENTE)) {
+            return $next($request);
+        }
+
+        return $request->expectsJson()
+            ? response()->json(['message' => __('Esta conta ainda aguarda a aprovação do Administrador.')], 403)
+            : redirect()->route('aguardando-aprovacao');
     }
 }

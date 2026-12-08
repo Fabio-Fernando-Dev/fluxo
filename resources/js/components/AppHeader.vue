@@ -13,6 +13,7 @@ import AppLogo from '@/components/AppLogo.vue';
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
 import Breadcrumbs from '@/components/Breadcrumbs.vue';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -74,6 +75,7 @@ const mainNavItems = computed<NavItem[]>(() => [
                   title: 'Administração',
                   href: usuariosAdmin(),
                   icon: ShieldCheck,
+                  contador: page.props.contasPendentes,
               },
           ]
         : []),
@@ -140,6 +142,12 @@ const rightNavItems: NavItem[] = [
                                             class="h-5 w-5"
                                         />
                                         {{ $t(item.title) }}
+                                        <Badge
+                                            v-if="item.contador"
+                                            class="ml-auto"
+                                            data-test="contador-menu"
+                                            >{{ item.contador }}</Badge
+                                        >
                                     </Link>
                                 </nav>
                                 <div class="flex flex-col space-y-4">
@@ -196,6 +204,12 @@ const rightNavItems: NavItem[] = [
                                         class="mr-2 h-4 w-4"
                                     />
                                     {{ $t(item.title) }}
+                                    <Badge
+                                        v-if="item.contador"
+                                        class="ml-2"
+                                        data-test="contador-menu"
+                                        >{{ item.contador }}</Badge
+                                    >
                                 </Link>
                                 <div
                                     v-if="isCurrentUrl(item.href)"

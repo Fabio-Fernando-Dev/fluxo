@@ -34,6 +34,7 @@ const mainNavItems = computed<NavItem[]>(() => [
                   title: 'Administração',
                   href: usuariosAdmin(),
                   icon: ShieldCheck,
+                  contador: page.props.contasPendentes,
               },
           ]
         : []),

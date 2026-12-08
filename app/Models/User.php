@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
@@ -83,6 +85,17 @@ class User extends Authenticatable implements PasskeyUser
     public function estaAprovado(): bool
     {
         return $this->aprovado_em !== null;
+    }
+
+    /**
+     * Desconecta a pessoa de todos os dispositivos: apaga as sessões (que ficam
+     * no banco) e invalida o "lembrar de mim" (D65, D67).
+     */
+    public function encerrarSessoes(): void
+    {
+        $this->forceFill(['remember_token' => Str::random(60)])->save();
+
+        DB::table('sessions')->where('user_id', $this->id)->delete();
     }
 
     /**

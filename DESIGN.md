@@ -199,7 +199,7 @@ Cada etapa termina com algo que funciona e pode ser testado em localhost, com os
 | 0 ✅ | Fundação | Projeto criado com o starter kit de Vue (Laravel 13); SQLite em modo WAL; cadastro público, verificação de e-mail e "esqueci minha senha" desligados; Pest configurado; `laravel-vue-i18n` com `pt_BR.json`, `en.json`, `es.json`; datas gravadas em UTC; repositório git | D2, D6, D11, D12, D16, D18, D19, D73 | Login do kit funciona nos três idiomas; testes do kit passam |
 | 1 ✅ | Eventos de domínio | Tabela `eventos_dominio`; classe base de ação (transação + gravação do evento + despacho após confirmação) | D71 | Teste prova que mudança e evento são gravados juntos, e que uma falha desfaz os dois |
 | 2 ✅ | Usuários e Administrador | Colunas `eh_admin`, `aprovado_em`, `desativado_em`, `idioma`, `fuso_horario`; `fluxo:instalar` e `fluxo:transferir-admin`; 2FA obrigatório para o Administrador; middleware de conta ativa e aprovada; desativação completa; perfil com idioma e fuso; tela de administração de usuários | D13, D27, D28, D35, D43, D67, D72, D75 | Administrador criado por comando; usuário desativado perde o acesso na hora (testado) |
-| 3 | Convites e links de senha | Tabela `links_acesso`; gerar e revogar convites (48 h); aceitar convite → conta pendente; tela "aguardando aprovação"; aprovar/recusar; contador de pendentes; limpeza de pendentes após 7 dias; links de redefinição (4 h) | D9, D14, D25, D36, D64, D65, D66 | Fluxo completo de convite e de redefinição testado, inclusive expiração, revogação e reuso |
+| 3 ✅ | Convites e links de senha | Tabela `links_acesso`; gerar e revogar convites (48 h); aceitar convite → conta pendente; tela "aguardando aprovação"; aprovar/recusar; contador de pendentes; limpeza de pendentes após 7 dias; links de redefinição (4 h) | D9, D14, D25, D36, D64, D65, D66 | Fluxo completo de convite e de redefinição testado, inclusive expiração, revogação e reuso |
 | 4 | Quadros, membros e permissões | Tabelas `quadros`, `permissoes`, `papeis`, `papel_permissao`, `quadro_membros`; os quatro papéis padrão; Policies e `Gate::before` do Administrador; tela de início; criar quadro (criador vira Gerente); painel de membros; regra do último gestor | D7, D10, D20, D21, D22, D26, D30, D69, D70 | Matriz de permissões × papéis testada; Administrador sem ser membro testado; D22 testada |
 | 5 | Listas e cartões | Tabelas `listas` e `cartoes`; criar, renomear e excluir listas e cartões; tela do quadro; limites dos campos | D3 (núcleo), D37, D60, D63, D76 | CRUD completo com permissões e eventos, testado |
 | 6 | Ordenação | Arrastar e soltar com `vuedraggable`; ações de movimento por intenção para cartões e listas | D4, D5 | Movimentos simultâneos de itens diferentes não se sobrescrevem (testado); funciona por toque |
@@ -242,13 +242,26 @@ Cada etapa termina com algo que funciona e pode ser testado em localhost, com os
 
 - Decisões tomadas ao aprovar a etapa: existe **reativação** de conta (ação `ReativarUsuario`); o "Excluir conta" do kit foi **removido**; a troca provisória `?lang=` foi **removida**; fluxos internos do Fortify (login, ativar/desativar 2FA, confirmar senha) **não geram eventos de domínio**.
 - `users.eh_admin` tem índice único parcial (`WHERE eh_admin = 1`): o banco recusa um segundo Administrador.
-- Login (`Fortify::authenticateUsing`) recusa conta desativada ou pendente, com mensagem. O middleware `GarantirContaAtiva` desconecta, no pedido seguinte, qualquer sessão de conta que deixou de valer (inclusive "lembrar de mim" e login por chave de acesso).
+- Login (`Fortify::authenticateUsing`) recusa conta desativada, com mensagem (desde a etapa 3, a conta pendente entra e só vê a tela de espera). O middleware `GarantirContaAtiva` desconecta, no pedido seguinte, qualquer sessão de conta que deixou de valer (inclusive "lembrar de mim" e login por chave de acesso).
 - `ExigirDoisFatoresDoAdmin`: sem 2FA, o Administrador só acessa a tela de segurança e as rotas do 2FA; com 2FA, não pode desativá-lo (o botão some e a rota responde 403).
-- Desativar apaga as linhas da pessoa em `sessions` (driver de sessão `database`) e troca o `remember_token`. A revogação dos links de redefinição fica para a etapa 3 (`TODO` em `DesativarUsuario`).
+- Desativar apaga as linhas da pessoa em `sessions` (driver de sessão `database`) e troca o `remember_token`. Desde a etapa 3, também revoga os links de redefinição em aberto (D67).
 - Idioma: perfil → `Accept-Language` do navegador → `pt_BR`. Fuso: perfil → cookie `fuso_horario` gravado pelo front → `America/Sao_Paulo` (`App\Suporte\FusoHorario`). Os dois efetivos vão para o front nas props `idioma` e `fusoHorario`; trocar o idioma no perfil muda a tela na hora.
 - Regras de negócio recusadas lançam `App\Excecoes\AcaoRecusada` (mensagem = chave de tradução); nas requisições web, viram um aviso de erro e voltam para a tela.
 - Testes rodam com `Accept-Language: pt-BR` (`tests/TestCase.php`), porque o cliente de testes manda inglês por padrão.
-- A tela "aguardando aprovação" (D66) é da etapa 3; até lá, conta pendente é desconectada com aviso.
+- A tela "aguardando aprovação" (D66) veio na etapa 3.
+
+### Notas de implementação (etapa 3)
+
+- Decisões tomadas ao aprovar a etapa: o link aparece **uma única vez** (o banco guarda só o hash SHA-256 do token); quem aceita o convite **já entra** e cai na tela de espera; **não há link de senha** para conta desativada ou pendente; a conta pendente **pode entrar**, mas só vê a tela de espera.
+- Tabela `links_acesso` única para os dois tipos (`TipoLinkAcesso`: `convite` 48 h, `redefinicao_senha` 4 h), com `usado_em` e `revogado_em`. Um link novo de senha revoga os anteriores da mesma conta.
+- O link completo vai ao front como dado de flash do Inertia (`linkGerado`): some ao recarregar e não fica no histórico do navegador. O modal da administração avisa que ele não aparece de novo.
+- Link vencido, usado, revogado, inexistente ou do tipo errado dá sempre a mesma tela "link inválido ou expirado" (HTTP 404). Os envios (`POST`) têm limite de 6 por minuto.
+- Aceitar o convite e redefinir a senha releem o link com trava (`lockForUpdate`), para dois envios simultâneos não usarem o mesmo link. O e-mail do convite é gravado em minúsculas.
+- `GarantirContaAtiva`: conta desativada é desconectada; conta pendente fica conectada, mas só acessa `aguardando-aprovacao` e `logout` (pedidos JSON recebem 403).
+- Redefinir a senha encerra as sessões e o "lembrar de mim" (`User::encerrarSessoes()`, também usado ao desativar), e mantém o 2FA. O evento `SenhaRedefinida` não guarda a senha.
+- Recusar apaga a conta pendente; o evento `ContaRecusada` guarda nome e e-mail em `antes`. `fluxo:limpar-pendentes` faz o mesmo, sem autor, com contas pendentes há mais de 7 dias; roda todo dia às 3h30 (Brasília) pelo agendador. Em desenvolvimento, use `php artisan schedule:work`; em produção, o cron chama `schedule:run` a cada minuto.
+- Ao apagar a conta, a linha do convite usado por ela também some (`links_acesso.user_id` com `cascadeOnDelete`); os eventos continuam.
+- Contador de contas pendentes ao lado de "Administração" no menu (prop compartilhada `contasPendentes`, calculada só para o Administrador).
 
 ### Próximas rodadas
 

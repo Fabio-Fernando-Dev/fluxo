@@ -2,11 +2,11 @@
 
 namespace App\Acoes;
 
+use App\Enums\TipoLinkAcesso;
 use App\Eventos\UsuarioDesativado;
 use App\Excecoes\AcaoRecusada;
+use App\Models\LinkAcesso;
 use App\Models\User;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 /**
  * Desativa uma conta (D35, D67). A pessoa perde o acesso na hora, mas continua
@@ -25,17 +25,18 @@ class DesativarUsuario extends Acao
         }
 
         return $this->transacao(function () use ($usuario) {
-            $usuario->forceFill([
-                'desativado_em' => now(),
-                // Invalida o "lembrar de mim" de todos os navegadores.
-                'remember_token' => Str::random(60),
-            ])->save();
+            $usuario->forceFill(['desativado_em' => now()])->save();
 
-            // Encerra as sessões abertas (sessões ficam no banco). O middleware
+            // Encerra as sessões e o "lembrar de mim". O middleware
             // GarantirContaAtiva cobre qualquer outro caminho.
-            DB::table('sessions')->where('user_id', $usuario->id)->delete();
+            $usuario->encerrarSessoes();
 
-            // TODO etapa 3: revogar os links de redefinição de senha em aberto (D67).
+            // Links de redefinição de senha em aberto deixam de valer (D67).
+            LinkAcesso::query()
+                ->where('tipo', TipoLinkAcesso::RedefinicaoSenha)
+                ->where('user_id', $usuario->id)
+                ->emAberto()
+                ->update(['revogado_em' => now()]);
 
             $this->registrar(new UsuarioDesativado(
                 $usuario,

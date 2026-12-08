@@ -51,12 +51,8 @@ class FortifyServiceProvider extends ServiceProvider
                 ]);
             }
 
-            if (! $usuario->estaAprovado()) {
-                throw ValidationException::withMessages([
-                    Fortify::username() => __('Esta conta ainda aguarda a aprovação do Administrador.'),
-                ]);
-            }
-
+            // A conta pendente entra, mas o middleware GarantirContaAtiva só
+            // deixa ver a tela de espera (D66).
             return $usuario;
         });
     }

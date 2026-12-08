@@ -53,25 +53,38 @@ test('uma conta desativada não consegue entrar', function () {
     $this->assertGuest();
 });
 
-test('uma conta pendente não consegue entrar', function () {
+test('uma conta pendente entra, mas cai na tela de espera', function () {
     $usuario = User::factory()->pendente()->create();
 
     $this->post(route('login.store'), [
         'email' => $usuario->email,
         'password' => 'password',
-    ])->assertSessionHasErrors(['email' => 'Esta conta ainda aguarda a aprovação do Administrador.']);
+    ])->assertRedirect(route('dashboard'));
 
-    $this->assertGuest();
+    $this->assertAuthenticatedAs($usuario);
+
+    $this->get(route('dashboard'))->assertRedirect(route('aguardando-aprovacao'));
 });
 
-test('uma sessão de conta pendente é encerrada', function () {
+test('uma conta pendente só vê a tela de espera e pode sair', function () {
     $usuario = User::factory()->pendente()->create();
 
     $this->actingAs($usuario)
-        ->get(route('dashboard'))
-        ->assertRedirect(route('login'));
+        ->get(route('profile.edit'))
+        ->assertRedirect(route('aguardando-aprovacao'));
 
+    $this->get(route('aguardando-aprovacao'))
+        ->assertOk()
+        ->assertInertia(fn ($pagina) => $pagina->component('auth/AguardandoAprovacao'));
+
+    $this->post(route('logout'))->assertRedirect();
     $this->assertGuest();
+});
+
+test('uma conta aprovada que abre a tela de espera vai para o início', function () {
+    $this->actingAs(User::factory()->create())
+        ->get(route('aguardando-aprovacao'))
+        ->assertRedirect(route('dashboard'));
 });
 
 test('o Administrador não pode ser desativado', function () {
@@ -121,7 +134,7 @@ test('quem não é Administrador não acessa a administração', function () {
 test('o Administrador vê a lista de usuários com a situação de cada um', function () {
     $admin = User::factory()->admin()->create(['name' => 'A Admin']);
     User::factory()->desativado()->create(['name' => 'B Desativado']);
-    User::factory()->pendente()->create(['name' => 'C Pendente']);
+    $pendente = User::factory()->pendente()->create(['name' => 'C Pendente']);
 
     $this->actingAs($admin)
         ->get(route('admin.usuarios.index'))
@@ -130,5 +143,6 @@ test('o Administrador vê a lista de usuários com a situação de cada um', fun
             ->where('usuarios.0.situacao', 'ativo')
             ->where('usuarios.0.ehAdmin', true)
             ->where('usuarios.1.situacao', 'desativado')
-            ->where('usuarios.2.situacao', 'pendente'));
+            ->has('usuarios', 2)
+            ->where('pendentes.0.id', $pendente->id));
 });
