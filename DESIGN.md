@@ -3,9 +3,9 @@
 Planejador de tarefas no estilo Trello.
 
 - **Stack:** Laravel 13, Inertia 3 + Vue 3 (TypeScript), SQLite, Laravel Reverb, Docker Compose
-- **Status:** em design (nada implementado; a implementação só começa por decisão explícita)
+- **Status:** em implementação: etapa 0 (Fundação) concluída em 2026-12-08; próxima: etapa 1 (Eventos de domínio)
 - **Processo:** primeiro o escopo final, depois o recorte do MVP
-- **Última atualização:** 2026-12-08 (rodada 15 concluída: código em pt-BR)
+- **Última atualização:** 2026-12-08 (etapa 0 concluída; pontos em aberto Q86 a Q90)
 
 ---
 
@@ -196,7 +196,7 @@ Cada etapa termina com algo que funciona e pode ser testado em localhost, com os
 
 | # | Etapa | Entrega | Decisões cobertas | Pronto quando |
 |---|-------|---------|-------------------|---------------|
-| 0 | Fundação | Projeto criado com o starter kit de Vue (Laravel 13); SQLite em modo WAL; cadastro público, verificação de e-mail e "esqueci minha senha" desligados; Pest configurado; `laravel-vue-i18n` com `pt_BR.json`, `en.json`, `es.json`; datas gravadas em UTC; repositório git | D2, D6, D11, D12, D16, D18, D19, D73 | Login do kit funciona nos três idiomas; testes do kit passam |
+| 0 ✅ | Fundação | Projeto criado com o starter kit de Vue (Laravel 13); SQLite em modo WAL; cadastro público, verificação de e-mail e "esqueci minha senha" desligados; Pest configurado; `laravel-vue-i18n` com `pt_BR.json`, `en.json`, `es.json`; datas gravadas em UTC; repositório git | D2, D6, D11, D12, D16, D18, D19, D73 | Login do kit funciona nos três idiomas; testes do kit passam |
 | 1 | Eventos de domínio | Tabela `eventos_dominio`; classe base de ação (transação + gravação do evento + despacho após confirmação) | D71 | Teste prova que mudança e evento são gravados juntos, e que uma falha desfaz os dois |
 | 2 | Usuários e Administrador | Colunas `eh_admin`, `aprovado_em`, `desativado_em`, `idioma`, `fuso_horario`; `fluxo:instalar` e `fluxo:transferir-admin`; 2FA obrigatório para o Administrador; middleware de conta ativa e aprovada; desativação completa; perfil com idioma e fuso; tela de administração de usuários | D13, D27, D28, D35, D43, D67, D72, D75 | Administrador criado por comando; usuário desativado perde o acesso na hora (testado) |
 | 3 | Convites e links de senha | Tabela `links_acesso`; gerar e revogar convites (48 h); aceitar convite → conta pendente; tela "aguardando aprovação"; aprovar/recusar; contador de pendentes; limpeza de pendentes após 7 dias; links de redefinição (4 h) | D9, D14, D25, D36, D64, D65, D66 | Fluxo completo de convite e de redefinição testado, inclusive expiração, revogação e reuso |
@@ -214,6 +214,21 @@ Cada etapa termina com algo que funciona e pode ser testado em localhost, com os
 ### Adiadas pelo usuário
 
 - **Q74: ordem das fases depois do MVP.** Proposta registrada: (2) colaboração — tempo real, responsáveis, comentários, histórico; (3) proteção — arquivar, lixeira, desfazer; (4) cartão completo — etiquetas, checklists; (5) organização — busca e filtros, editor de papéis, tema escuro. Produção na VPS quando o teste estiver aprovado.
+
+### Surgidas na etapa 0
+
+- **Q86: chaves de acesso (passkeys).** O starter kit trouxe login por chave de acesso, que não está neste documento. Ficou como veio, traduzido. Manter, remover ou adiar?
+- **Q87: "Excluir conta" no perfil.** O kit deixa o usuário apagar a própria conta, o que contradiz D35 (desativar e preservar o histórico). Proposta: remover na etapa 2.
+- **Q88: página inicial `/`.** Ainda é a apresentação do Laravel, traduzida só no menu. Proposta: redirecionar para o login ou para o Início.
+- **Q89: links do kit na barra lateral.** "Repositório" e "Documentação" apontam para o Laravel. Proposta: remover.
+- **Q90: formatação do `DESIGN.md`.** O formatador do kit (`npm run check`) aponta problemas de formatação neste arquivo. Formatar ou excluí-lo da checagem?
+
+### Notas de implementação (etapa 0)
+
+- Troca de idioma provisória por `?lang=pt_BR|en|es`, só em ambiente local (middleware `DefinirIdioma`); a etapa 2 a substitui pelo idioma do perfil (D12). O idioma do front é definido no carregamento da página: trocar no perfil vai exigir `loadLanguageAsync` ou recarregar a página.
+- Com o pluralizador em português, o Laravel deduziria a tabela `useres`; o model `User` fixa `$table = 'users'` (D83). Models novos com nome em pt-BR não precisam disso.
+- SQLite: `journal_mode=wal`, `busy_timeout=5000`, `synchronous=normal` (configuráveis por `.env`).
+- Usuário de teste local vem do seeder do kit (`php artisan db:seed`).
 
 ### Próximas rodadas
 
