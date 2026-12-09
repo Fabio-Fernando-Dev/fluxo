@@ -161,7 +161,7 @@ test('o Administrador aprova uma conta pendente', function () {
         ->and(EventoDominio::sole()->tipo)->toBe('ContaAprovada')
         ->and(EventoDominio::sole()->user_id)->toBe($admin->id);
 
-    $this->actingAs($pendente)->get(route('dashboard'))->assertOk();
+    $this->actingAs($pendente)->get(route('inicio'))->assertOk();
 });
 
 test('o Administrador recusa uma conta pendente e ela é apagada', function () {
@@ -214,10 +214,10 @@ test('o menu do Administrador mostra quantas contas aguardam aprovação', funct
     User::factory()->pendente()->count(2)->create();
 
     $this->actingAs($admin)
-        ->get(route('dashboard'))
+        ->get(route('inicio'))
         ->assertInertia(fn ($pagina) => $pagina->where('contasPendentes', 2));
 
     $this->actingAs(User::factory()->create())
-        ->get(route('dashboard'))
+        ->get(route('inicio'))
         ->assertInertia(fn ($pagina) => $pagina->where('contasPendentes', 0));
 });

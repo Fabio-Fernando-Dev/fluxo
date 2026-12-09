@@ -19,7 +19,7 @@ class AguardandoAprovacaoController extends Controller
         $usuario = $request->user();
 
         if ($usuario instanceof User && $usuario->estaAprovado()) {
-            return redirect()->route('dashboard');
+            return redirect()->route('inicio');
         }
 
         return inertia('auth/AguardandoAprovacao');

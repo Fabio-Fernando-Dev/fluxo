@@ -5,7 +5,7 @@ use App\Models\User;
 test('o Administrador sem 2FA é levado para a tela de segurança', function () {
     $admin = User::factory()->create(['eh_admin' => true]);
 
-    $this->actingAs($admin)->get(route('dashboard'))->assertRedirect(route('security.edit'));
+    $this->actingAs($admin)->get(route('inicio'))->assertRedirect(route('security.edit'));
     $this->actingAs($admin)->get(route('admin.usuarios.index'))->assertRedirect(route('security.edit'));
     $this->actingAs($admin)->get(route('profile.edit'))->assertRedirect(route('security.edit'));
 });
@@ -29,7 +29,7 @@ test('o Administrador com 2FA usa o sistema normalmente', function () {
     $admin = User::factory()->admin()->create();
 
     $this->actingAs($admin)
-        ->get(route('dashboard'))
+        ->get(route('inicio'))
         ->assertOk()
         ->assertInertia(fn ($pagina) => $pagina->where('exigeDoisFatores', false));
 });
@@ -48,5 +48,5 @@ test('o Administrador não pode desativar o 2FA', function () {
 test('o 2FA continua opcional para os demais usuários', function () {
     $usuario = User::factory()->create();
 
-    $this->actingAs($usuario)->get(route('dashboard'))->assertOk();
+    $this->actingAs($usuario)->get(route('inicio'))->assertOk();
 });

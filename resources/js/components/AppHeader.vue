@@ -43,7 +43,7 @@ import UserMenuContent from '@/components/UserMenuContent.vue';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { getInitials } from '@/composables/useInitials';
 import { toUrl } from '@/lib/utils';
-import { dashboard } from '@/routes';
+import { inicio } from '@/routes';
 import { index as usuariosAdmin } from '@/routes/admin/usuarios';
 import type { BreadcrumbItem, NavItem } from '@/types';
 
@@ -66,7 +66,7 @@ const activeItemStyles =
 const mainNavItems = computed<NavItem[]>(() => [
     {
         title: 'Início',
-        href: dashboard(),
+        href: inicio(),
         icon: LayoutGrid,
     },
     ...(auth.value.user?.eh_admin
@@ -172,7 +172,7 @@ const rightNavItems: NavItem[] = [
                     </Sheet>
                 </div>
 
-                <Link :href="dashboard()" class="flex items-center gap-x-2">
+                <Link :href="inicio()" class="flex items-center gap-x-2">
                     <AppLogo />
                 </Link>
 

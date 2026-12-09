@@ -1,0 +1,102 @@
+<?php
+
+namespace App\Http\Controllers\Quadros;
+
+use App\Acoes\CriarQuadro;
+use App\Acoes\RenomearQuadro;
+use App\Enums\Permissao;
+use App\Http\Controllers\Controller;
+use App\Models\Papel;
+use App\Models\Quadro;
+use App\Models\QuadroMembro;
+use App\Models\User;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/**
+ * Quadro: criar, abrir e renomear (D52). Listas e cartões chegam na etapa 5.
+ */
+class QuadroController extends Controller
+{
+    public function store(Request $request, CriarQuadro $criar): RedirectResponse
+    {
+        $dados = $request->validate(['nome' => self::regrasDoNome()]);
+
+        /** @var User $usuario */
+        $usuario = $request->user();
+
+        $quadro = $criar->executar($usuario, $dados['nome']);
+
+        return redirect()->route('quadros.show', $quadro);
+    }
+
+    public function show(Request $request, Quadro $quadro): Response
+    {
+        Gate::authorize('view', $quadro);
+
+        /** @var User $usuario */
+        $usuario = $request->user();
+
+        $podeGerenciarMembros = $usuario->can('gerenciarMembros', $quadro);
+
+        $membros = $quadro->membros()
+            ->with(['usuario:id,name,email,desativado_em', 'papel:id,nome'])
+            ->get()
+            ->sortBy(fn (QuadroMembro $membro) => mb_strtolower($membro->usuario->name))
+            ->values()
+            ->map(fn (QuadroMembro $membro) => [
+                'id' => $membro->id,
+                'userId' => $membro->user_id,
+                'nome' => $membro->usuario->name,
+                'email' => $membro->usuario->email,
+                'desativado' => ! $membro->usuario->estaAtivo(),
+                'papelId' => $membro->papel_id,
+                'papel' => $membro->papel->nome,
+            ]);
+
+        return Inertia::render('quadros/Quadro', [
+            'quadro' => ['id' => $quadro->id, 'nome' => $quadro->nome],
+            'membros' => $membros,
+            // O que a pessoa pode fazer aqui; o Administrador pode tudo (D69).
+            'permissoes' => collect(Permissao::cases())
+                ->filter(fn (Permissao $permissao) => $usuario->can('permissao', [$quadro, $permissao]))
+                ->map->value
+                ->values(),
+            'papeis' => fn () => Papel::orderBy('id')->get(['id', 'nome']),
+            // Quem pode entrar: contas ativas e aprovadas que ainda não são membros.
+            'candidatos' => fn () => $podeGerenciarMembros
+                ? User::query()
+                    ->whereNotNull('aprovado_em')
+                    ->whereNull('desativado_em')
+                    ->whereNotIn('id', $membros->pluck('userId'))
+                    ->orderBy('name')
+                    ->get(['id', 'name', 'email'])
+                    ->map(fn (User $candidato) => ['id' => $candidato->id, 'nome' => $candidato->name, 'email' => $candidato->email])
+                : [],
+        ]);
+    }
+
+    public function update(Request $request, Quadro $quadro, RenomearQuadro $renomear): RedirectResponse
+    {
+        Gate::authorize('update', $quadro);
+
+        $dados = $request->validate(['nome' => self::regrasDoNome()]);
+
+        $renomear->executar($quadro, $dados['nome']);
+
+        return back();
+    }
+
+    /**
+     * Nome do quadro: obrigatório, até 100 caracteres (D76).
+     *
+     * @return list<string>
+     */
+    public static function regrasDoNome(): array
+    {
+        return ['required', 'string', 'max:100'];
+    }
+}

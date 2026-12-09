@@ -35,7 +35,7 @@ test('o Administrador desativa uma conta e ela perde o acesso na hora', function
 
     // Uma sessão que ainda estivesse aberta é encerrada no pedido seguinte.
     $this->actingAs($usuario)
-        ->get(route('dashboard'))
+        ->get(route('inicio'))
         ->assertRedirect(route('login'))
         ->assertSessionHas('status', 'Esta conta está desativada.');
 
@@ -59,11 +59,11 @@ test('uma conta pendente entra, mas cai na tela de espera', function () {
     $this->post(route('login.store'), [
         'email' => $usuario->email,
         'password' => 'password',
-    ])->assertRedirect(route('dashboard'));
+    ])->assertRedirect(route('inicio'));
 
     $this->assertAuthenticatedAs($usuario);
 
-    $this->get(route('dashboard'))->assertRedirect(route('aguardando-aprovacao'));
+    $this->get(route('inicio'))->assertRedirect(route('aguardando-aprovacao'));
 });
 
 test('uma conta pendente só vê a tela de espera e pode sair', function () {
@@ -84,7 +84,7 @@ test('uma conta pendente só vê a tela de espera e pode sair', function () {
 test('uma conta aprovada que abre a tela de espera vai para o início', function () {
     $this->actingAs(User::factory()->create())
         ->get(route('aguardando-aprovacao'))
-        ->assertRedirect(route('dashboard'));
+        ->assertRedirect(route('inicio'));
 });
 
 test('o Administrador não pode ser desativado', function () {

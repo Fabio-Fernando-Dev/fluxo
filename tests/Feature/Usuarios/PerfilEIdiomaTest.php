@@ -82,7 +82,7 @@ test('o idioma do perfil vale mais que o do navegador', function () {
 
     $this->actingAs($usuario)
         ->withHeader('Accept-Language', 'es-ES')
-        ->get(route('dashboard'))
+        ->get(route('inicio'))
         ->assertInertia(fn ($pagina) => $pagina->where('idioma', 'en'));
 });
 
@@ -91,14 +91,14 @@ test('o fuso do perfil vale mais que o do navegador', function () {
 
     $this->actingAs($usuario)
         ->withUnencryptedCookie('fuso_horario', 'Europe/Lisbon')
-        ->get(route('dashboard'))
+        ->get(route('inicio'))
         ->assertInertia(fn ($pagina) => $pagina->where('fusoHorario', 'Asia/Tokyo'));
 
     $outro = User::factory()->create();
 
     $this->actingAs($outro)
         ->withUnencryptedCookie('fuso_horario', 'Europe/Lisbon')
-        ->get(route('dashboard'))
+        ->get(route('inicio'))
         ->assertInertia(fn ($pagina) => $pagina->where('fusoHorario', 'Europe/Lisbon'));
 });
 

@@ -15,7 +15,7 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { dashboard } from '@/routes';
+import { inicio } from '@/routes';
 import { index as usuariosAdmin } from '@/routes/admin/usuarios';
 import type { NavItem } from '@/types';
 
@@ -25,7 +25,7 @@ const page = usePage();
 const mainNavItems = computed<NavItem[]>(() => [
     {
         title: 'Início',
-        href: dashboard(),
+        href: inicio(),
         icon: LayoutGrid,
     },
     ...(page.props.auth.user?.eh_admin
@@ -60,7 +60,7 @@ const footerNavItems: NavItem[] = [
             <SidebarMenu>
                 <SidebarMenuItem>
                     <SidebarMenuButton size="lg" as-child>
-                        <Link :href="dashboard()">
+                        <Link :href="inicio()">
                             <AppLogo />
                         </Link>
                     </SidebarMenuButton>

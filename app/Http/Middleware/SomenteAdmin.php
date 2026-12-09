@@ -9,7 +9,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Libera a rota só para o Administrador global (D27). As permissões por quadro
- * chegam na etapa 4 (D69).
+ * ficam na QuadroPolicy (D69).
  */
 class SomenteAdmin
 {

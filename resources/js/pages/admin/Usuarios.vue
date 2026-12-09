@@ -3,7 +3,7 @@ import { Form, Head } from '@inertiajs/vue3';
 import { UserPlus } from '@lucide/vue';
 import LinkAcessoController from '@/actions/App/Http/Controllers/Admin/LinkAcessoController';
 import UsuarioController from '@/actions/App/Http/Controllers/Admin/UsuarioController';
-import ConfirmarAcao from '@/components/admin/ConfirmarAcao.vue';
+import ConfirmarAcao from '@/components/ConfirmarAcao.vue';
 import ModalLinkGerado from '@/components/admin/ModalLinkGerado.vue';
 import Heading from '@/components/Heading.vue';
 import { Badge } from '@/components/ui/badge';

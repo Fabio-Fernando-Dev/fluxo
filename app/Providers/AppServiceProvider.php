@@ -2,9 +2,11 @@
 
 namespace App\Providers;
 
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Pluralizer;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -25,6 +27,16 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->configurarPermissoes();
+    }
+
+    /**
+     * O Administrador passa em todas as checagens de permissão, sem precisar
+     * ser membro (D69). Regras de negócio ficam nas ações e valem para ele.
+     */
+    protected function configurarPermissoes(): void
+    {
+        Gate::before(fn (User $usuario): ?bool => $usuario->ehAdmin() ? true : null);
     }
 
     /**
