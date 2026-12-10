@@ -197,6 +197,22 @@ return [
     |
     */
 
-    'attributes' => [],
+    'attributes' => [
+        'name' => 'name',
+        'email' => 'email',
+        'password' => 'password',
+        'current_password' => 'current password',
+        'password_confirmation' => 'password confirmation',
+        'code' => 'code',
+        'recovery_code' => 'recovery code',
+        'nome' => 'name',
+        'titulo' => 'title',
+        'descricao' => 'description',
+        'data_entrega' => 'due date',
+        'idioma' => 'language',
+        'fuso_horario' => 'time zone',
+        'papel_id' => 'role',
+        'user_id' => 'person',
+    ],
 
 ];

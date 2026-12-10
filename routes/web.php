@@ -7,7 +7,8 @@ use App\Http\Controllers\Quadros\MembroController;
 use App\Http\Controllers\Quadros\QuadroController;
 use Illuminate\Support\Facades\Route;
 
-Route::inertia('/', 'Welcome')->name('home');
+// A página "/" leva ao Início, ou ao login de quem não entrou (Q88).
+Route::get('/', fn () => redirect()->route(auth()->check() ? 'inicio' : 'login'))->name('home');
 
 Route::middleware(['auth'])->group(function () {
     Route::get('inicio', InicioController::class)->name('inicio');

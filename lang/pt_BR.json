@@ -1,5 +1,5 @@
 {
-    ":n membros": ":n membros",
+    ":n membro|:n membros": ":n membro|:n membros",
     ":navegador em :sistema": ":navegador em :sistema",
     ":nome entrou no quadro.": ":nome entrou no quadro.",
     ":nome saiu do quadro.": ":nome saiu do quadro.",
@@ -92,7 +92,6 @@
     "Desativar a conta de :nome?": "Desativar a conta de :nome?",
     "Desativar conta": "Desativar conta",
     "Descrição": "Descrição",
-    "Documentação": "Documentação",
     "E-mail": "E-mail",
     "Editar título": "Editar título",
     "Endereço de e-mail": "Endereço de e-mail",
@@ -209,7 +208,6 @@
     "Remover do quadro": "Remover do quadro",
     "Renomear lista": "Renomear lista",
     "Renomear quadro": "Renomear quadro",
-    "Repositório": "Repositório",
     "Revogar": "Revogar",
     "Sair": "Sair",
     "Salvar": "Salvar",

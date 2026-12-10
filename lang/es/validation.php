@@ -168,6 +168,15 @@ return [
         'password_confirmation' => 'confirmación de la contraseña',
         'code' => 'código',
         'recovery_code' => 'código de recuperación',
+        // Campos do Fluxo.
+        'nome' => 'nombre',
+        'titulo' => 'título',
+        'descricao' => 'descripción',
+        'data_entrega' => 'fecha de entrega',
+        'idioma' => 'idioma',
+        'fuso_horario' => 'zona horaria',
+        'papel_id' => 'rol',
+        'user_id' => 'persona',
     ],
 
 ];

@@ -101,7 +101,7 @@ const abrir = (evento: MouseEvent): void => {
                 />
             </div>
             <div
-                class="absolute top-1 right-1 flex opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100"
+                class="absolute top-1 right-1 flex opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100"
             >
                 <Button
                     v-if="pode.editarCartoes"

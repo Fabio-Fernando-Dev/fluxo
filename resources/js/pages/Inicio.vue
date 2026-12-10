@@ -72,7 +72,11 @@ defineOptions({
                         class="flex items-center gap-1 text-xs text-muted-foreground"
                     >
                         <Users class="size-3.5" />
-                        {{ $t(':n membros', { n: String(quadro.membros) }) }}
+                        {{
+                            $tChoice(':n membro|:n membros', quadro.membros, {
+                                n: String(quadro.membros),
+                            })
+                        }}
                     </span>
                 </Link>
             </div>

@@ -171,7 +171,7 @@ const mudarPapel = (membro: Membro, event: Event): void => {
                                 </option>
                             </SelecaoNativa>
                             <ConfirmarAcao
-                                :rotulo="$t('Remover')"
+                                :rotulo="$t('Remover do quadro')"
                                 :titulo="
                                     $t('Tirar :nome do quadro?', {
                                         nome: membro.nome,

@@ -46,10 +46,12 @@ for k, v in NOVAS.items():
 DINAMICAS = {'Gerente', 'Supervisor', 'Usuário', 'Leitor'}
 
 pad = [
-    r"\$t\(\s*'((?:[^'\\]|\\.)*)'", r"\btrans\(\s*'((?:[^'\\]|\\.)*)'", r"__\(\s*'((?:[^'\\]|\\.)*)'",
+    r"\$t(?:Choice)?\(\s*'((?:[^'\\]|\\.)*)'", r"\btrans\(\s*'((?:[^'\\]|\\.)*)'", r"__\(\s*'((?:[^'\\]|\\.)*)'",
     r"AcaoRecusada\(\s*'((?:[^'\\]|\\.)*)'",
     r"(?:title|label|description|buttonText|loadingLabel|separator)\s*:\s*'((?:[^'\\]|\\.)*)'",
     r'<Head title="([^"]*)"', r'\b(?:label|loading-label|separator)="([^"]*)"',
+    # Texto padrão de uma propriedade: $t(props.label ?? 'Texto').
+    r"\$t\([^()']*\?\?\s*'((?:[^'\\]|\\.)*)'",
 ]
 arqs = (glob.glob('resources/js/pages/**/*.vue', recursive=True) + glob.glob('resources/js/components/**/*.vue', recursive=True)
         + glob.glob('resources/js/layouts/**/*.vue', recursive=True) + glob.glob('resources/js/composables/*.ts')
@@ -57,7 +59,10 @@ arqs = (glob.glob('resources/js/pages/**/*.vue', recursive=True) + glob.glob('re
 usadas = set()
 for a in arqs:
     s = open(a).read()
-    for p in (pad[:1] if 'Welcome.vue' in a else pad):
+    for p in pad:
+        # "label:" em PHP é argumento nomeado (rótulos fixos do terminal), não texto da tela.
+        if a.endswith('.php') and p.startswith('(?:title|label'):
+            continue
         for m in re.finditer(p, s):
             usadas.add(m.group(1).replace("\\'", "'"))
 # Valores entre aspas simples em atributos com $t(...) aparecem como "$t('...')": ignora esses falsos positivos.
@@ -65,6 +70,12 @@ faltando = sorted(k for k in usadas if k and k not in T and '$t(' not in k)
 sobrando = sorted(k for k in T if k not in usadas and k not in DINAMICAS)
 print('faltando:', faltando)
 print('sem uso:', sobrando)
+
+# Os marcadores (:nome, :data…) precisam ser os mesmos nos três idiomas.
+marcadores = lambda texto: sorted(set(re.findall(r':[a-z_]+', texto)))
+for k, (ingles, espanhol) in T.items():
+    if not (marcadores(k) == marcadores(ingles) == marcadores(espanhol)):
+        print('marcadores diferentes:', k)
 
 def grava(nome, d):
     with open(f'lang/{nome}.json', 'w') as f:

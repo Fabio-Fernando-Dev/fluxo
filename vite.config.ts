@@ -71,6 +71,8 @@ export default defineConfig({
         ignorePatterns: [
             '.github/**',
             'composer.json',
+            // Documento de decisões, editado à mão (Q90).
+            'DESIGN.md',
             'resources/js/components/ui/*',
             'resources/views/mail/*',
         ],

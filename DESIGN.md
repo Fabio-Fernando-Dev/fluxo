@@ -205,7 +205,7 @@ Cada etapa termina com algo que funciona e pode ser testado em localhost, com os
 | 6 ✅ | Ordenação | Arrastar e soltar com `vuedraggable`; ações de movimento por intenção para cartões e listas | D4, D5 | Movimentos simultâneos de itens diferentes não se sobrescrevem (testado); funciona por toque |
 | 7 ✅ | Detalhe do cartão | Janela do cartão com endereço próprio; descrição em Markdown seguro; data de entrega com destaque de atraso; salvamento automático por campo; datas no formato do idioma | D31, D33, D52, D77, D78, D79 | Markdown malicioso é neutralizado (testado); atraso respeita o fuso de quem vê |
 | 8 ✅ | Backup | Cópia diária às 3 h (Brasília) com `VACUUM INTO`, mantendo 14 dias | D24, D75 | Comando gera a cópia e apaga as antigas (testado) |
-| 9 | Fechamento | Revisão das traduções em inglês e espanhol; revisão da interface no celular; guia de como rodar localmente | D11, D53 | Todos os testes passam; MVP navegável de ponta a ponta nos três idiomas |
+| 9 ✅ | Fechamento | Revisão das traduções em inglês e espanhol; revisão da interface no celular; guia de como rodar localmente | D11, D53 | Todos os testes passam; MVP navegável de ponta a ponta nos três idiomas |
 
 ---
 
@@ -217,11 +217,11 @@ Cada etapa termina com algo que funciona e pode ser testado em localhost, com os
 
 ### Surgidas na etapa 0
 
-- **Q86: chaves de acesso (passkeys).** O starter kit trouxe login por chave de acesso, que não está neste documento. Ficou como veio, traduzido. Manter, remover ou adiar?
+- ~~**Q86: chaves de acesso (passkeys).**~~ Decidido na etapa 9: ficam como vieram do kit, traduzidas. Remover seria uma mudança maior, para uma fase própria, se um dia for preciso.
 - ~~**Q87: "Excluir conta" no perfil.**~~ Resolvida na etapa 2: opção removida (D35).
-- **Q88: página inicial `/`.** Ainda é a apresentação do Laravel, traduzida só no menu. Proposta: redirecionar para o login ou para o Início.
-- **Q89: links do kit na barra lateral.** "Repositório" e "Documentação" apontam para o Laravel. Proposta: remover.
-- **Q90: formatação do `DESIGN.md`.** O formatador do kit (`npm run check`) aponta problemas de formatação neste arquivo. Formatar ou excluí-lo da checagem?
+- ~~**Q88: página inicial `/`.**~~ Resolvida na etapa 9: redireciona para o Início, ou para o login de quem não entrou. A página `Welcome` do kit foi removida.
+- ~~**Q89: links do kit na barra lateral.**~~ Resolvida na etapa 9: removidos da barra lateral e do cabeçalho.
+- ~~**Q90: formatação do `DESIGN.md`.**~~ Resolvida na etapa 9: o arquivo fica fora do formatador (`vite.config.ts`), para as tabelas não serem reformatadas.
 
 ### Notas de implementação (etapa 0)
 
@@ -314,6 +314,16 @@ Cada etapa termina com algo que funciona e pode ser testado em localhost, com os
 - Agendado todo dia às 3 h de Brasília (`routes/console.php`), meia hora antes da limpeza de contas pendentes, sem rodar em dobro. Localmente, só com `php artisan schedule:work`.
 - **Restaurar:** parar o sistema (servidor e `schedule:work`), copiar o arquivo escolhido para `database/database.sqlite` e apagar `database/database.sqlite-wal` e `database/database.sqlite-shm`, se existirem. A cópia sai em modo de diário comum; o sistema volta ao WAL ao abrir o banco. Entra no guia da etapa 9.
 - Nos testes, o backup usa uma conexão própria para um SQLite em pasta temporária: o `RefreshDatabase` abre uma transação na conexão padrão, e o `VACUUM` não roda dentro de transação.
+
+### Notas de implementação (etapa 9)
+
+- **MVP concluído.** Guia de como rodar localmente no `README.md`, conferido do zero numa cópia limpa do repositório: `composer run setup`, `fluxo:instalar` (num terminal interativo), servidor, backup e testes.
+- Traduções revisadas: termos unificados (board/tablero, card/tarjeta, "log in" e "iniciar sesión" em todo lugar, "añadir" em vez de "agregar", "pendiente de aprobación", "enlaces vigentes"), frases do kit reescritas, cabeçalhos de coluna sem preposição. "Remover" deixou de servir para dois sentidos: o painel de membros usa "Remover do quadro".
+- O contador de membros do Início tinha "1 membros" nos três idiomas; agora usa `$tChoice` com singular e plural.
+- Mensagens de validação do Laravel nos três idiomas com os nomes dos campos do Fluxo (`validation.attributes`): antes saía "The nome field is required".
+- `scripts/traducoes.py` agora reconhece `$tChoice` e textos padrão de propriedades (`$t(props.label ?? '…')`), ignora rótulos de comandos de terminal e avisa quando os marcadores (`:nome`, `:data`…) diferem entre os idiomas.
+- Celular (tela simulada de 375 px): Início, quadro, janela do cartão, painel de membros, menu lateral, perfil, login e administração revisados. Os botões de editar e excluir do cartão, que só apareciam ao passar o mouse, agora ficam sempre visíveis em telas de toque (`pointer-coarse`). A tabela de usuários da administração rola na horizontal dentro do próprio quadro.
+- **Ainda não testado com o dedo num aparelho real:** o arrastar e soltar por toque (D53). O navegador de teste simula a tela, mas envia mouse.
 
 ### Próximas rodadas
 
