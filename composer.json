@@ -1,11 +1,14 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/vue-starter-kit",
+    "name": "fabio-fernando-dev/fluxo",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
+    "description": "Planejador de tarefas em quadros, listas e cartões, para uma equipe pequena (Laravel + Vue).",
     "keywords": [
         "laravel",
-        "framework"
+        "vue",
+        "inertia",
+        "kanban",
+        "planejador"
     ],
     "license": "MIT",
     "require": {

@@ -133,3 +133,7 @@ Outras verificações usadas no projeto:
 | `php artisan fluxo:transferir-admin` | Passa o papel de Administrador para outra conta  |
 | `php artisan fluxo:backup`           | Faz uma cópia do banco e apaga as antigas        |
 | `php artisan fluxo:limpar-pendentes` | Apaga contas pendentes há mais de 7 dias         |
+
+## Licença
+
+[MIT](LICENSE).
