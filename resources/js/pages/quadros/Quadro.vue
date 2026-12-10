@@ -2,16 +2,25 @@
 import { Form, Head, setLayoutProps } from '@inertiajs/vue3';
 import { Check, Pencil, X } from '@lucide/vue';
 import { computed, ref, watchEffect } from 'vue';
+import ColunaLista from '@/components/quadros/ColunaLista.vue';
+import NovaLista from '@/components/quadros/NovaLista.vue';
 import PainelMembros from '@/components/quadros/PainelMembros.vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { inicio } from '@/routes';
 import { show, update } from '@/routes/quadros';
-import type { Candidato, Membro, Papel } from '@/types/quadros';
+import type {
+    Candidato,
+    ListaDoQuadro,
+    Membro,
+    Papel,
+    PodeNoQuadro,
+} from '@/types/quadros';
 
 const props = defineProps<{
     quadro: { id: number; nome: string };
+    listas: ListaDoQuadro[];
     membros: Membro[];
     permissoes: string[];
     papeis: Papel[];
@@ -32,13 +41,18 @@ const pode = (permissao: string): boolean =>
     props.permissoes.includes(permissao);
 
 const podeRenomear = computed(() => pode('gerenciar_quadro'));
+const podeNoQuadro = computed<PodeNoQuadro>(() => ({
+    gerenciarListas: pode('gerenciar_listas'),
+    editarCartoes: pode('editar_cartoes'),
+    excluir: pode('excluir'),
+}));
 const editandoNome = ref(false);
 </script>
 
 <template>
     <Head :title="quadro.nome" />
 
-    <div class="flex h-full flex-1 flex-col gap-6 px-4 py-6">
+    <div class="flex h-full min-h-0 flex-1 flex-col gap-4 px-4 py-6">
         <header class="flex flex-wrap items-center justify-between gap-4">
             <Form
                 v-if="editandoNome"
@@ -108,9 +122,28 @@ const editandoNome = ref(false);
         </header>
 
         <div
-            class="flex flex-1 items-center justify-center rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground"
+            class="flex min-h-0 flex-1 items-start gap-3 overflow-x-auto pb-2"
+            data-test="listas"
         >
-            {{ $t('As listas e os cartões chegam na próxima etapa.') }}
+            <ColunaLista
+                v-for="lista in listas"
+                :key="lista.id"
+                :quadro-id="quadro.id"
+                :lista="lista"
+                :pode="podeNoQuadro"
+            />
+
+            <NovaLista
+                v-if="podeNoQuadro.gerenciarListas"
+                :quadro-id="quadro.id"
+            />
+
+            <p
+                v-else-if="listas.length === 0"
+                class="text-sm text-muted-foreground"
+            >
+                {{ $t('Este quadro ainda não tem listas.') }}
+            </p>
         </div>
     </div>
 </template>

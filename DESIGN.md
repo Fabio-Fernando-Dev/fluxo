@@ -201,7 +201,7 @@ Cada etapa termina com algo que funciona e pode ser testado em localhost, com os
 | 2 ✅ | Usuários e Administrador | Colunas `eh_admin`, `aprovado_em`, `desativado_em`, `idioma`, `fuso_horario`; `fluxo:instalar` e `fluxo:transferir-admin`; 2FA obrigatório para o Administrador; middleware de conta ativa e aprovada; desativação completa; perfil com idioma e fuso; tela de administração de usuários | D13, D27, D28, D35, D43, D67, D72, D75 | Administrador criado por comando; usuário desativado perde o acesso na hora (testado) |
 | 3 ✅ | Convites e links de senha | Tabela `links_acesso`; gerar e revogar convites (48 h); aceitar convite → conta pendente; tela "aguardando aprovação"; aprovar/recusar; contador de pendentes; limpeza de pendentes após 7 dias; links de redefinição (4 h) | D9, D14, D25, D36, D64, D65, D66 | Fluxo completo de convite e de redefinição testado, inclusive expiração, revogação e reuso |
 | 4 ✅ | Quadros, membros e permissões | Tabelas `quadros`, `permissoes`, `papeis`, `papel_permissao`, `quadro_membros`; os quatro papéis padrão; Policies e `Gate::before` do Administrador; tela de início; criar quadro (criador vira Gerente); painel de membros; regra do último gestor | D7, D10, D20, D21, D22, D26, D30, D69, D70 | Matriz de permissões × papéis testada; Administrador sem ser membro testado; D22 testada |
-| 5 | Listas e cartões | Tabelas `listas` e `cartoes`; criar, renomear e excluir listas e cartões; tela do quadro; limites dos campos | D3 (núcleo), D37, D60, D63, D76 | CRUD completo com permissões e eventos, testado |
+| 5 ✅ | Listas e cartões | Tabelas `listas` e `cartoes`; criar, renomear e excluir listas e cartões; tela do quadro; limites dos campos | D3 (núcleo), D37, D60, D63, D76 | CRUD completo com permissões e eventos, testado |
 | 6 | Ordenação | Arrastar e soltar com `vuedraggable`; ações de movimento por intenção para cartões e listas | D4, D5 | Movimentos simultâneos de itens diferentes não se sobrescrevem (testado); funciona por toque |
 | 7 | Detalhe do cartão | Janela do cartão com endereço próprio; descrição em Markdown seguro; data de entrega com destaque de atraso; salvamento automático por campo; datas no formato do idioma | D31, D33, D52, D77, D78, D79 | Markdown malicioso é neutralizado (testado); atraso respeita o fuso de quem vê |
 | 8 | Backup | Cópia diária às 3 h (Brasília) com `VACUUM INTO`, mantendo 14 dias | D24, D75 | Comando gera a cópia e apaga as antigas (testado) |
@@ -274,6 +274,17 @@ Cada etapa termina com algo que funciona e pode ser testado em localhost, com os
 - Rotas de membros usam `scopeBindings()`: um membro de outro quadro dá 404.
 - Membro desativado continua no quadro, marcado como "desativado". Ao remover alguém, a retirada dos cartões do quadro (D62) fica para a etapa dos responsáveis.
 - `ConfirmarAcao.vue` saiu de `components/admin/` para `components/`, para ser usado também no painel de membros.
+
+### Notas de implementação (etapa 5)
+
+- Decisões tomadas ao aprovar a etapa: **excluir esconde**, mas ainda não há tela de lixeira nem limpeza após 7 dias (fase de proteção, D39, Q74); **itens novos entram no fim**, com `posicao` sequencial, e reordenar fica para a etapa 6; o cartão **não abre janela** ainda (etapa 7), só edita o título; **arquivar** listas e cartões fica para depois, com as colunas já criadas.
+- Tabelas `listas` e `cartoes` conforme D37; `cartoes.descricao` e `cartoes.data_entrega` já existem, sem tela até a etapa 7. Models `Lista` e `Cartao` com `SoftDeletes` em `excluido_em`.
+- Excluir uma lista marca só a lista: os cartões somem junto porque o Laravel tira da junção as listas excluídas, e voltam juntos quando ela for restaurada (D39). `Quadro::cartoes()` (pela lista, D60) também ignora listas excluídas.
+- A posição nova é o maior valor da lista ou do quadro, **contando os excluídos**, mais um: restaurar um item não repete posição.
+- Permissões: criar e renomear lista pedem `gerenciar_listas`; criar e renomear cartão, `editar_cartoes`; excluir lista ou cartão, `excluir`.
+- Rotas aninhadas no quadro com `scopeBindings()`: lista ou cartão de outro quadro, ou de lista excluída, dá 404 (D63).
+- Interface: os campos de "adicionar lista" e "adicionar cartão" são recriados depois de cada envio (o `reset-on-success` do Inertia não limpa o `Input` do kit, que guarda o valor internamente), para criar vários itens seguidos. Ao escolher "Renomear lista" no menu, o foco vai para o campo depois que o menu fecha.
+- O script que gera `lang/*.json` foi recriado e agora parte dos próprios arquivos de `lang/` (o anterior ficava numa pasta temporária e se perdeu).
 
 ### Próximas rodadas
 

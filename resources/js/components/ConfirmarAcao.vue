@@ -31,7 +31,10 @@ const aberto = ref(false);
 <template>
     <Dialog v-model:open="aberto">
         <DialogTrigger as-child>
-            <Button variant="outline" size="sm">{{ rotulo }}</Button>
+            <!-- O gatilho pode ser trocado, ex.: por um botão só com ícone. -->
+            <slot name="gatilho">
+                <Button variant="outline" size="sm">{{ rotulo }}</Button>
+            </slot>
         </DialogTrigger>
         <DialogContent>
             <DialogTitle>{{ titulo }}</DialogTitle>

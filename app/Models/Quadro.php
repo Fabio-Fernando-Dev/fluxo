@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 
@@ -22,6 +23,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon $created_at
  * @property Carbon $updated_at
  * @property-read Collection<int, QuadroMembro> $membros
+ * @property-read Collection<int, Lista> $listas
  */
 class Quadro extends Model
 {
@@ -60,6 +62,26 @@ class Quadro extends Model
     public function membros(): HasMany
     {
         return $this->hasMany(QuadroMembro::class, 'quadro_id');
+    }
+
+    /**
+     * @return HasMany<Lista, $this>
+     */
+    public function listas(): HasMany
+    {
+        return $this->hasMany(Lista::class, 'quadro_id');
+    }
+
+    /**
+     * Cartões do quadro, pela lista (D60). Cartão de lista excluída fica de
+     * fora, porque a lista excluída fica de fora da junção.
+     *
+     * @return HasManyThrough<Cartao, Lista, $this>
+     */
+    public function cartoes(): HasManyThrough
+    {
+        return $this->hasManyThrough(Cartao::class, Lista::class, 'quadro_id', 'lista_id')
+            ->whereNull('listas.excluido_em');
     }
 
     /**

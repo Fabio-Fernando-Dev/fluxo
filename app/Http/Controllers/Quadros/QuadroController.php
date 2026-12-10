@@ -6,6 +6,8 @@ use App\Acoes\CriarQuadro;
 use App\Acoes\RenomearQuadro;
 use App\Enums\Permissao;
 use App\Http\Controllers\Controller;
+use App\Models\Cartao;
+use App\Models\Lista;
 use App\Models\Papel;
 use App\Models\Quadro;
 use App\Models\QuadroMembro;
@@ -17,7 +19,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Quadro: criar, abrir e renomear (D52). Listas e cartões chegam na etapa 5.
+ * Quadro: criar, abrir e renomear (D52), com as listas e os cartões.
  */
 class QuadroController extends Controller
 {
@@ -57,8 +59,22 @@ class QuadroController extends Controller
                 'papel' => $membro->papel->nome,
             ]);
 
+        $listas = $quadro->listas()
+            ->with(['cartoes' => fn ($consulta) => $consulta->orderBy('posicao')])
+            ->orderBy('posicao')
+            ->get()
+            ->map(fn (Lista $lista) => [
+                'id' => $lista->id,
+                'nome' => $lista->nome,
+                'cartoes' => $lista->cartoes->map(fn (Cartao $cartao) => [
+                    'id' => $cartao->id,
+                    'titulo' => $cartao->titulo,
+                ]),
+            ]);
+
         return Inertia::render('quadros/Quadro', [
             'quadro' => ['id' => $quadro->id, 'nome' => $quadro->nome],
+            'listas' => $listas,
             'membros' => $membros,
             // O que a pessoa pode fazer aqui; o Administrador pode tudo (D69).
             'permissoes' => collect(Permissao::cases())

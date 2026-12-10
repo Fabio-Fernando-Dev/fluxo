@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\InicioController;
+use App\Http\Controllers\Quadros\CartaoController;
+use App\Http\Controllers\Quadros\ListaController;
 use App\Http\Controllers\Quadros\MembroController;
 use App\Http\Controllers\Quadros\QuadroController;
 use Illuminate\Support\Facades\Route;
@@ -18,6 +20,14 @@ Route::middleware(['auth'])->group(function () {
         Route::post('quadros/{quadro}/membros', [MembroController::class, 'store'])->name('quadros.membros.store');
         Route::patch('quadros/{quadro}/membros/{membro}', [MembroController::class, 'update'])->name('quadros.membros.update');
         Route::delete('quadros/{quadro}/membros/{membro}', [MembroController::class, 'destroy'])->name('quadros.membros.destroy');
+
+        Route::post('quadros/{quadro}/listas', [ListaController::class, 'store'])->name('quadros.listas.store');
+        Route::patch('quadros/{quadro}/listas/{lista}', [ListaController::class, 'update'])->name('quadros.listas.update');
+        Route::delete('quadros/{quadro}/listas/{lista}', [ListaController::class, 'destroy'])->name('quadros.listas.destroy');
+
+        Route::post('quadros/{quadro}/listas/{lista}/cartoes', [CartaoController::class, 'store'])->name('quadros.cartoes.store');
+        Route::patch('quadros/{quadro}/cartoes/{cartao}', [CartaoController::class, 'update'])->name('quadros.cartoes.update');
+        Route::delete('quadros/{quadro}/cartoes/{cartao}', [CartaoController::class, 'destroy'])->name('quadros.cartoes.destroy');
     });
 });
 
