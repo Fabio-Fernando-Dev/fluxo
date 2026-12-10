@@ -284,7 +284,7 @@ Cada etapa termina com algo que funciona e pode ser testado em localhost, com os
 - Permissões: criar e renomear lista pedem `gerenciar_listas`; criar e renomear cartão, `editar_cartoes`; excluir lista ou cartão, `excluir`.
 - Rotas aninhadas no quadro com `scopeBindings()`: lista ou cartão de outro quadro, ou de lista excluída, dá 404 (D63).
 - Interface: os campos de "adicionar lista" e "adicionar cartão" são recriados depois de cada envio (o `reset-on-success` do Inertia não limpa o `Input` do kit, que guarda o valor internamente), para criar vários itens seguidos. Ao escolher "Renomear lista" no menu, o foco vai para o campo depois que o menu fecha.
-- O script que gera `lang/*.json` foi recriado e agora parte dos próprios arquivos de `lang/` (o anterior ficava numa pasta temporária e se perdeu).
+- Traduções: `python3 scripts/traducoes.py` confere as chaves usadas no código e regrava `lang/*.json`; com um JSON de novidades como argumento, inclui ou apaga chaves (uso no início do arquivo). Ele parte dos próprios arquivos de `lang/`; a versão anterior ficava numa pasta temporária e se perdeu.
 
 ### Próximas rodadas
 
