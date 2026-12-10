@@ -15,15 +15,53 @@ defineProps<Props>();
 <template>
     <svg
         xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 40 42"
+        viewBox="0 0 48 44"
         :class="className"
         v-bind="$attrs"
     >
-        <path
-            fill="currentColor"
-            fill-rule="evenodd"
-            clip-rule="evenodd"
-            d="M17.2 5.633 8.6.855 0 5.633v26.51l16.2 9 16.2-9v-8.442l7.6-4.223V9.856l-8.6-4.777-8.6 4.777V18.3l-5.6 3.111V5.633ZM38 18.301l-5.6 3.11v-6.157l5.6-3.11V18.3Zm-1.06-7.856-5.54 3.078-5.54-3.079 5.54-3.078 5.54 3.079ZM24.8 18.3v-6.157l5.6 3.111v6.158L24.8 18.3Zm-1 1.732 5.54 3.078-13.14 7.302-5.54-3.078 13.14-7.3v-.002Zm-16.2 7.89 7.6 4.222V38.3L2 30.966V7.92l5.6 3.111v16.892ZM8.6 9.3 3.06 6.222 8.6 3.143l5.54 3.08L8.6 9.3Zm21.8 15.51-13.2 7.334V38.3l13.2-7.334v-6.156ZM9.6 11.034l5.6-3.11v14.6l-5.6 3.11v-14.6Z"
-        />
+        <defs>
+            <linearGradient id="fluxo-purple" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#8b5cf6" />
+                <stop offset="1" stop-color="#7c3aed" />
+            </linearGradient>
+            <linearGradient id="fluxo-cyan" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#22d3ee" />
+                <stop offset="1" stop-color="#0ea5e9" />
+            </linearGradient>
+            <linearGradient id="fluxo-pink" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#f43f8e" />
+                <stop offset="1" stop-color="#ec4899" />
+            </linearGradient>
+        </defs>
+        <g transform="translate(0 4) skewY(-8)">
+            <rect
+                x="3"
+                y="12"
+                width="13"
+                height="26"
+                rx="3"
+                fill="url(#fluxo-purple)"
+            />
+            <rect
+                x="17"
+                y="4"
+                width="13"
+                height="32"
+                rx="3"
+                fill="url(#fluxo-cyan)"
+            />
+            <rect
+                x="31"
+                y="10"
+                width="12"
+                height="22"
+                rx="3"
+                fill="url(#fluxo-pink)"
+            />
+            <path
+                d="M5 35 C 10 26, 20 28, 28 26 C 34 24.5, 39 22, 42 15 C 41 22, 36 27, 29 29.5 C 21 32, 12 30, 5 35 Z"
+                fill="#ffffff"
+            />
+        </g>
     </svg>
 </template>
