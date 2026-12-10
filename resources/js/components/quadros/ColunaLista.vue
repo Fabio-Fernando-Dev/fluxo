@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { Form } from '@inertiajs/vue3';
+import { Form, router } from '@inertiajs/vue3';
 import { Ellipsis, Plus, X } from '@lucide/vue';
 import { nextTick, ref } from 'vue';
+import Draggable from 'vuedraggable';
 import CartaoItem from '@/components/quadros/CartaoItem.vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
@@ -20,9 +21,16 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
-import { store as criarCartao } from '@/routes/quadros/cartoes';
+import {
+    store as criarCartao,
+    mover as moverCartao,
+} from '@/routes/quadros/cartoes';
 import { destroy, update } from '@/routes/quadros/listas';
-import type { ListaDoQuadro, PodeNoQuadro } from '@/types/quadros';
+import type {
+    ListaDoQuadro,
+    PodeNoQuadro,
+    ResumoDoCartao,
+} from '@/types/quadros';
 
 const props = defineProps<{
     quadroId: number;
@@ -36,6 +44,32 @@ const adicionandoCartao = ref(false);
 const cartoesCriados = ref(0);
 const confirmandoExclusao = ref(false);
 const campoNome = ref<InstanceType<typeof Input> | null>(null);
+
+type MudancaDeCartao = {
+    added?: { element: ResumoDoCartao; newIndex: number };
+    moved?: { element: ResumoDoCartao; newIndex: number };
+};
+
+// Cartão solto nesta lista (vindo dela mesma ou de outra): só a intenção vai
+// ao servidor (D4), "nesta lista, logo depois do cartão A", ou o início.
+const aoMoverCartao = (evento: MudancaDeCartao): void => {
+    const movimento = evento.added ?? evento.moved;
+
+    if (!movimento) {
+        return;
+    }
+
+    const anterior = props.lista.cartoes[movimento.newIndex - 1];
+
+    router.patch(
+        moverCartao.url({
+            quadro: props.quadroId,
+            cartao: movimento.element.id,
+        }),
+        { lista_id: props.lista.id, depois_de: anterior?.id ?? null },
+        { preserveScroll: true, preserveState: true },
+    );
+};
 
 // O menu prende o foco enquanto está aberto e o devolve ao botão ao fechar.
 // Ao renomear, o foco vai para o campo do nome depois que o menu fecha.
@@ -81,7 +115,8 @@ const aoFecharMenu = (event: Event): void => {
             </Form>
             <h2
                 v-else
-                class="flex-1 px-2 py-1.5 text-sm font-semibold break-words"
+                class="alca-lista flex-1 px-2 py-1.5 text-sm font-semibold break-words"
+                :class="{ 'cursor-grab': pode.gerenciarListas }"
             >
                 {{ lista.nome }}
             </h2>
@@ -118,15 +153,31 @@ const aoFecharMenu = (event: Event): void => {
             </DropdownMenu>
         </header>
 
-        <ul class="flex-1 space-y-2 overflow-y-auto px-2 pb-1">
-            <CartaoItem
-                v-for="cartao in lista.cartoes"
-                :key="cartao.id"
-                :quadro-id="quadroId"
-                :cartao="cartao"
-                :pode="pode"
-            />
-        </ul>
+        <!-- A área recebe cartões mesmo vazia (min-h). Campos e botões não
+             iniciam o arrastar, e um cartão em edição não é arrastado. -->
+        <Draggable
+            :list="lista.cartoes"
+            item-key="id"
+            group="cartoes"
+            tag="ul"
+            ghost-class="opacity-40"
+            filter="input, textarea, button, .editando"
+            :prevent-on-filter="false"
+            :disabled="!pode.editarCartoes"
+            :delay="200"
+            :delay-on-touch-only="true"
+            class="min-h-2 flex-1 space-y-2 overflow-y-auto px-2 pb-1"
+            :data-test="`cartoes-${lista.id}`"
+            @change="aoMoverCartao"
+        >
+            <template #item="{ element }">
+                <CartaoItem
+                    :quadro-id="quadroId"
+                    :cartao="element"
+                    :pode="pode"
+                />
+            </template>
+        </Draggable>
 
         <footer v-if="pode.editarCartoes" class="p-2 pt-1">
             <Form

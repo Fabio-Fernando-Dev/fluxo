@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Quadros;
 
 use App\Acoes\CriarLista;
 use App\Acoes\ExcluirLista;
+use App\Acoes\MoverLista;
 use App\Acoes\RenomearLista;
 use App\Enums\Permissao;
 use App\Http\Controllers\Controller;
@@ -14,7 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
 /**
- * Listas do quadro: criar, renomear e excluir.
+ * Listas do quadro: criar, renomear, reordenar e excluir.
  */
 class ListaController extends Controller
 {
@@ -36,6 +37,21 @@ class ListaController extends Controller
         $dados = $request->validate(['nome' => self::regrasDoNome()]);
 
         $renomear->executar($lista, $dados['nome']);
+
+        return back();
+    }
+
+    /**
+     * Movimento por intenção (D4): a lista que fica logo antes (ou nenhuma,
+     * para o início).
+     */
+    public function mover(Request $request, Quadro $quadro, Lista $lista, MoverLista $mover): RedirectResponse
+    {
+        Gate::authorize('permissao', [$quadro, Permissao::GerenciarListas]);
+
+        $dados = $request->validate(['depois_de' => ['nullable', 'integer']]);
+
+        $mover->executar($lista, $dados['depois_de'] ?? null);
 
         return back();
     }

@@ -43,6 +43,7 @@
     "Cada código de recuperação pode ser usado uma vez para acessar sua conta e é removido após o uso. Se precisar de mais, clique em \"Gerar novos códigos\" acima.": "Each recovery code can be used once to access your account and will be removed after use. If you need more, click \"Regenerate codes\" above.",
     "Cancelar": "Cancel",
     "Carregando": "Loading",
+    "Cartões só podem ser movidos entre listas do mesmo quadro.": "Cards can only be moved between lists on the same board.",
     "Chaves de acesso": "Passkeys",
     "Chaves de acesso não são suportadas neste navegador.": "Passkeys are not supported in this browser.",
     "Claro": "Light",

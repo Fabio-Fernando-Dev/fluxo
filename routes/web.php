@@ -23,10 +23,12 @@ Route::middleware(['auth'])->group(function () {
 
         Route::post('quadros/{quadro}/listas', [ListaController::class, 'store'])->name('quadros.listas.store');
         Route::patch('quadros/{quadro}/listas/{lista}', [ListaController::class, 'update'])->name('quadros.listas.update');
+        Route::patch('quadros/{quadro}/listas/{lista}/mover', [ListaController::class, 'mover'])->name('quadros.listas.mover');
         Route::delete('quadros/{quadro}/listas/{lista}', [ListaController::class, 'destroy'])->name('quadros.listas.destroy');
 
         Route::post('quadros/{quadro}/listas/{lista}/cartoes', [CartaoController::class, 'store'])->name('quadros.cartoes.store');
         Route::patch('quadros/{quadro}/cartoes/{cartao}', [CartaoController::class, 'update'])->name('quadros.cartoes.update');
+        Route::patch('quadros/{quadro}/cartoes/{cartao}/mover', [CartaoController::class, 'mover'])->name('quadros.cartoes.mover');
         Route::delete('quadros/{quadro}/cartoes/{cartao}', [CartaoController::class, 'destroy'])->name('quadros.cartoes.destroy');
     });
 });

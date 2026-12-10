@@ -21,6 +21,7 @@ const editando = ref(false);
 <template>
     <li
         class="group relative rounded-lg border bg-card px-3 py-2 text-sm shadow-xs"
+        :class="{ editando, 'cursor-grab': pode.editarCartoes && !editando }"
         :data-test="`cartao-${cartao.id}`"
     >
         <Form

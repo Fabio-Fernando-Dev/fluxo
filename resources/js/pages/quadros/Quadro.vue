@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { Form, Head, setLayoutProps } from '@inertiajs/vue3';
+import { Form, Head, router, setLayoutProps } from '@inertiajs/vue3';
 import { Check, Pencil, X } from '@lucide/vue';
-import { computed, ref, watchEffect } from 'vue';
+import { computed, ref, watch, watchEffect } from 'vue';
+import Draggable from 'vuedraggable';
 import ColunaLista from '@/components/quadros/ColunaLista.vue';
 import NovaLista from '@/components/quadros/NovaLista.vue';
 import PainelMembros from '@/components/quadros/PainelMembros.vue';
@@ -10,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { inicio } from '@/routes';
 import { show, update } from '@/routes/quadros';
+import { mover as moverLista } from '@/routes/quadros/listas';
 import type {
     Candidato,
     ListaDoQuadro,
@@ -47,6 +49,39 @@ const podeNoQuadro = computed<PodeNoQuadro>(() => ({
     excluir: pode('excluir'),
 }));
 const editandoNome = ref(false);
+
+// Cópia local das listas: o arrastar muda a tela na hora, e o servidor manda a
+// ordem salva de volta (se recusar o movimento, a tela volta a ela).
+const copiar = (listas: ListaDoQuadro[]): ListaDoQuadro[] =>
+    listas.map((lista) => ({
+        ...lista,
+        cartoes: lista.cartoes.map((cartao) => ({ ...cartao })),
+    }));
+const listasLocais = ref<ListaDoQuadro[]>(copiar(props.listas));
+watch(
+    () => props.listas,
+    (novas) => {
+        listasLocais.value = copiar(novas);
+    },
+);
+
+// Só a intenção vai ao servidor (D4): "logo depois da lista A", ou o início.
+const aoMoverLista = (evento: {
+    moved?: { element: ListaDoQuadro; newIndex: number };
+}): void => {
+    if (!evento.moved) {
+        return;
+    }
+
+    const { element, newIndex } = evento.moved;
+    const anterior = listasLocais.value[newIndex - 1];
+
+    router.patch(
+        moverLista.url({ quadro: props.quadro.id, lista: element.id }),
+        { depois_de: anterior?.id ?? null },
+        { preserveScroll: true, preserveState: true },
+    );
+};
 </script>
 
 <template>
@@ -121,29 +156,40 @@ const editandoNome = ref(false);
             />
         </header>
 
-        <div
+        <Draggable
+            v-model="listasLocais"
+            item-key="id"
+            group="listas"
+            handle=".alca-lista"
+            ghost-class="opacity-40"
+            :disabled="!podeNoQuadro.gerenciarListas"
+            :delay="200"
+            :delay-on-touch-only="true"
             class="flex min-h-0 flex-1 items-start gap-3 overflow-x-auto pb-2"
             data-test="listas"
+            @change="aoMoverLista"
         >
-            <ColunaLista
-                v-for="lista in listas"
-                :key="lista.id"
-                :quadro-id="quadro.id"
-                :lista="lista"
-                :pode="podeNoQuadro"
-            />
+            <template #item="{ element }">
+                <ColunaLista
+                    :quadro-id="quadro.id"
+                    :lista="element"
+                    :pode="podeNoQuadro"
+                />
+            </template>
 
-            <NovaLista
-                v-if="podeNoQuadro.gerenciarListas"
-                :quadro-id="quadro.id"
-            />
+            <template #footer>
+                <NovaLista
+                    v-if="podeNoQuadro.gerenciarListas"
+                    :quadro-id="quadro.id"
+                />
 
-            <p
-                v-else-if="listas.length === 0"
-                class="text-sm text-muted-foreground"
-            >
-                {{ $t('Este quadro ainda não tem listas.') }}
-            </p>
-        </div>
+                <p
+                    v-else-if="listas.length === 0"
+                    class="text-sm text-muted-foreground"
+                >
+                    {{ $t('Este quadro ainda não tem listas.') }}
+                </p>
+            </template>
+        </Draggable>
     </div>
 </template>

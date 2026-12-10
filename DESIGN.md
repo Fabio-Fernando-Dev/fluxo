@@ -202,7 +202,7 @@ Cada etapa termina com algo que funciona e pode ser testado em localhost, com os
 | 3 ✅ | Convites e links de senha | Tabela `links_acesso`; gerar e revogar convites (48 h); aceitar convite → conta pendente; tela "aguardando aprovação"; aprovar/recusar; contador de pendentes; limpeza de pendentes após 7 dias; links de redefinição (4 h) | D9, D14, D25, D36, D64, D65, D66 | Fluxo completo de convite e de redefinição testado, inclusive expiração, revogação e reuso |
 | 4 ✅ | Quadros, membros e permissões | Tabelas `quadros`, `permissoes`, `papeis`, `papel_permissao`, `quadro_membros`; os quatro papéis padrão; Policies e `Gate::before` do Administrador; tela de início; criar quadro (criador vira Gerente); painel de membros; regra do último gestor | D7, D10, D20, D21, D22, D26, D30, D69, D70 | Matriz de permissões × papéis testada; Administrador sem ser membro testado; D22 testada |
 | 5 ✅ | Listas e cartões | Tabelas `listas` e `cartoes`; criar, renomear e excluir listas e cartões; tela do quadro; limites dos campos | D3 (núcleo), D37, D60, D63, D76 | CRUD completo com permissões e eventos, testado |
-| 6 | Ordenação | Arrastar e soltar com `vuedraggable`; ações de movimento por intenção para cartões e listas | D4, D5 | Movimentos simultâneos de itens diferentes não se sobrescrevem (testado); funciona por toque |
+| 6 ✅ | Ordenação | Arrastar e soltar com `vuedraggable`; ações de movimento por intenção para cartões e listas | D4, D5 | Movimentos simultâneos de itens diferentes não se sobrescrevem (testado); funciona por toque |
 | 7 | Detalhe do cartão | Janela do cartão com endereço próprio; descrição em Markdown seguro; data de entrega com destaque de atraso; salvamento automático por campo; datas no formato do idioma | D31, D33, D52, D77, D78, D79 | Markdown malicioso é neutralizado (testado); atraso respeita o fuso de quem vê |
 | 8 | Backup | Cópia diária às 3 h (Brasília) com `VACUUM INTO`, mantendo 14 dias | D24, D75 | Comando gera a cópia e apaga as antigas (testado) |
 | 9 | Fechamento | Revisão das traduções em inglês e espanhol; revisão da interface no celular; guia de como rodar localmente | D11, D53 | Todos os testes passam; MVP navegável de ponta a ponta nos três idiomas |
@@ -285,6 +285,16 @@ Cada etapa termina com algo que funciona e pode ser testado em localhost, com os
 - Rotas aninhadas no quadro com `scopeBindings()`: lista ou cartão de outro quadro, ou de lista excluída, dá 404 (D63).
 - Interface: os campos de "adicionar lista" e "adicionar cartão" são recriados depois de cada envio (o `reset-on-success` do Inertia não limpa o `Input` do kit, que guarda o valor internamente), para criar vários itens seguidos. Ao escolher "Renomear lista" no menu, o foco vai para o campo depois que o menu fecha.
 - Traduções: `python3 scripts/traducoes.py` confere as chaves usadas no código e regrava `lang/*.json`; com um JSON de novidades como argumento, inclui ou apaga chaves (uso no início do arquivo). Ele parte dos próprios arquivos de `lang/`; a versão anterior ficava numa pasta temporária e se perdeu.
+
+### Notas de implementação (etapa 6)
+
+- Decisões tomadas ao aprovar a etapa: **ainda sem tempo real** (a transmissão via Reverb da D4 fica para a fase de colaboração, Q74; por ora a ordem nova aparece ao recarregar ou na próxima ação); a renumeração considera **só os itens visíveis** (excluídos ficam de fora e, restaurados, voltam ao fim); **mover pelo teclado** fica para depois.
+- `vuedraggable` 4.1 (com `sortablejs`). Não recebe atualização desde 2021, mas funciona com o Vue 3.5 do projeto.
+- Ações `MoverCartao` e `MoverLista` sobre o encaixe de `App\Acoes\Ordem` (D4): leem a ordem atual dentro da transação, encaixam o item depois da referência (ou no início) e renumeram 1, 2, 3…; referência que não está mais ali manda o item para o fim. Mover para o mesmo lugar não grava evento. Eventos `CartaoMovido` (lista e posição antes e depois) e `ListaMovida`.
+- Rotas `PATCH quadros/{quadro}/cartoes/{cartao}/mover` (`lista_id`, `depois_de`), com `editar_cartoes`, e `PATCH quadros/{quadro}/listas/{lista}/mover` (`depois_de`), com `gerenciar_listas`. Lista de destino de outro quadro ou excluída dá 404 (D63); a ação também recusa a troca de quadro.
+- Front: a página guarda uma cópia local das listas, que o arrastar altera na hora; a resposta do servidor substitui a cópia pela ordem salva (inclusive quando ele recusa). Listas se arrastam pelo título; cartões, pelo corpo, exceto campos e botões e o cartão em edição. Sem a permissão, o arrastar fica desligado.
+- Toque: `delay` de 200 ms só no toque (`delayOnTouchOnly`), para a rolagem não virar arraste. **Ainda não testado com o dedo num aparelho real**: o navegador de teste simula a tela de celular, mas envia mouse. Fica para a revisão de celular da etapa 9.
+- Teste no navegador: um erro só aparecia na tela (o `structuredClone` não copia os objetos reativos do Vue e a página do quadro ficava em branco); trocado por uma cópia simples. Os testes Pest não renderizam o front, então não o pegaram.
 
 ### Próximas rodadas
 
