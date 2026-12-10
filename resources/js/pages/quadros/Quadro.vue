@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Form, Head, router, setLayoutProps } from '@inertiajs/vue3';
-import { Check, Pencil, X } from '@lucide/vue';
+import { Check, Download, Pencil, X } from '@lucide/vue';
 import { computed, ref, watch, watchEffect } from 'vue';
 import Draggable from 'vuedraggable';
 import ColunaLista from '@/components/quadros/ColunaLista.vue';
@@ -11,7 +11,7 @@ import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { inicio } from '@/routes';
-import { show, update } from '@/routes/quadros';
+import { exportar, show, update } from '@/routes/quadros';
 import { mover as moverLista } from '@/routes/quadros/listas';
 import type {
     Candidato,
@@ -150,13 +150,27 @@ const aoMoverLista = (evento: {
                 </Button>
             </div>
 
-            <PainelMembros
-                :quadro-id="quadro.id"
-                :membros="membros"
-                :papeis="papeis"
-                :candidatos="candidatos"
-                :pode-gerenciar="pode('gerenciar_membros')"
-            />
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- Download comum, fora do Inertia. -->
+                <Button as-child variant="outline">
+                    <a
+                        :href="exportar.url(quadro.id)"
+                        download
+                        data-test="exportar-quadro"
+                    >
+                        <Download />
+                        {{ $t('Exportar (JSON)') }}
+                    </a>
+                </Button>
+
+                <PainelMembros
+                    :quadro-id="quadro.id"
+                    :membros="membros"
+                    :papeis="papeis"
+                    :candidatos="candidatos"
+                    :pode-gerenciar="pode('gerenciar_membros')"
+                />
+            </div>
         </header>
 
         <Draggable

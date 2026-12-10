@@ -12,6 +12,7 @@ As decisões de produto e de arquitetura estão em [`DESIGN.md`](DESIGN.md): o q
 - **Cartão:** descrição em Markdown, data de entrega com destaque de atraso (no fuso de quem vê), endereço próprio para compartilhar.
 - **Três idiomas:** português (Brasil), inglês e espanhol, escolhidos no perfil.
 - **Segurança:** autenticação em dois fatores (obrigatória para o Administrador) e chaves de acesso (passkeys).
+- **Exportar e importar quadros em JSON:** "Exportar (JSON)" no quadro baixa as listas e os cartões; "Importar quadro" no Início cria um quadro novo a partir desse arquivo.
 - **Backup diário** do banco, mantendo 14 dias.
 - Toda alteração de dados grava um evento em `eventos_dominio`, base para histórico, tempo real e desfazer nas próximas fases.
 

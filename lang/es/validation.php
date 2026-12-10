@@ -176,6 +176,7 @@ return [
         'idioma' => 'idioma',
         'fuso_horario' => 'zona horaria',
         'papel_id' => 'rol',
+        'arquivo' => 'archivo',
         'user_id' => 'persona',
     ],
 

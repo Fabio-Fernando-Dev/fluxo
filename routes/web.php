@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\InicioController;
+use App\Http\Controllers\Quadros\ArquivoDeQuadroController;
 use App\Http\Controllers\Quadros\CartaoController;
 use App\Http\Controllers\Quadros\ListaController;
 use App\Http\Controllers\Quadros\MembroController;
@@ -14,8 +15,10 @@ Route::middleware(['auth'])->group(function () {
     Route::get('inicio', InicioController::class)->name('inicio');
 
     Route::post('quadros', [QuadroController::class, 'store'])->name('quadros.store');
+    Route::post('quadros/importar', [ArquivoDeQuadroController::class, 'importar'])->middleware('throttle:10,1')->name('quadros.importar');
     Route::get('quadros/{quadro}', [QuadroController::class, 'show'])->name('quadros.show');
     Route::patch('quadros/{quadro}', [QuadroController::class, 'update'])->name('quadros.update');
+    Route::get('quadros/{quadro}/exportar', [ArquivoDeQuadroController::class, 'exportar'])->name('quadros.exportar');
 
     Route::scopeBindings()->group(function () {
         Route::post('quadros/{quadro}/membros', [MembroController::class, 'store'])->name('quadros.membros.store');

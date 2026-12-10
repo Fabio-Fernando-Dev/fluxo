@@ -96,6 +96,7 @@ Planejador de tarefas no estilo Trello.
 | D83 | Exceções e convenções do pt-BR | Ficam em inglês só os nomes impostos pelo framework e pacotes: `id`, `created_at`, `updated_at`, `password`, `remember_token`, colunas do Fortify, tabelas `users`/`sessions`/`cache`, model `User`, métodos do Laravel (`handle`, `boot`, `rules`...). O resto em pt-BR, sem acentos nem cedilha nos identificadores. Pluralizador do Laravel em português | Evita problemas de ferramentas com acentos; respeita o que o framework espera |
 | D84 | Chaves das traduções | Texto em pt-BR como chave (ver D19) | Coerente com D82 |
 | D85 | Nomes do modelo de dados | Conforme D37. Ações e eventos também em pt-BR (ex.: ação `MoverCartao` gera o evento `CartaoMovido`); comandos `fluxo:instalar` e `fluxo:transferir-admin` | — |
+| D91 | Exportar e importar quadros em JSON | Um quadro por arquivo (nome, listas e cartões, com a marca de arquivado), num formato com nome e versão (`"formato": "fluxo", "versao": 1`). Ficam de fora membros, autores, ids, lixeira e histórico. Qualquer membro exporta; qualquer usuário ativo importa e vira Gerente. Importar **sempre cria um quadro novo**, numa transação, com um único evento `QuadroImportado`. Exportar a instalação inteira fica com o backup (D24); importar do Trello fica para depois | Levar quadros entre instalações e guardar cópias de um quadro sem expor dados pessoais nem arriscar dados existentes |
 
 ### D3: catálogo de funcionalidades (escopo final)
 
@@ -324,6 +325,14 @@ Cada etapa termina com algo que funciona e pode ser testado em localhost, com os
 - `scripts/traducoes.py` agora reconhece `$tChoice` e textos padrão de propriedades (`$t(props.label ?? '…')`), ignora rótulos de comandos de terminal e avisa quando os marcadores (`:nome`, `:data`…) diferem entre os idiomas.
 - Celular (tela simulada de 375 px): Início, quadro, janela do cartão, painel de membros, menu lateral, perfil, login e administração revisados. Os botões de editar e excluir do cartão, que só apareciam ao passar o mouse, agora ficam sempre visíveis em telas de toque (`pointer-coarse`). A tabela de usuários da administração rola na horizontal dentro do próprio quadro.
 - **Ainda não testado com o dedo num aparelho real:** o arrastar e soltar por toque (D53). O navegador de teste simula a tela, mas envia mouse.
+
+### Notas de implementação (exportar e importar, D91)
+
+- Formato em `App\Suporte\ArquivoDeQuadro` (comentário no topo com um exemplo). A ordem das listas e dos cartões é a ordem dos arrays; as posições são renumeradas 1, 2, 3… na importação. Uma versão nova do formato só acrescenta campos (etiquetas, checklists, comentários quando existirem), e a importação continua aceitando as anteriores.
+- Rotas `GET quadros/{quadro}/exportar` (`quadros.exportar`, qualquer membro; quem não é membro recebe 404) e `POST quadros/importar` (`quadros.importar`, até 10 por minuto). Exportar não grava evento, pois não muda dados.
+- Validação com os limites da D76 e tetos de 10 MB por arquivo, 200 listas, 1.000 cartões por lista e 5.000 no total. Qualquer problema dá a mesma mensagem genérica no campo do arquivo, sem nada gravado.
+- Na importação, os cartões ficam com quem importou como autor; descrição vazia vale como sem descrição; itens arquivados voltam arquivados, com a data da importação.
+- Interface: botão "Exportar (JSON)" no cabeçalho do quadro (download comum, fora do Inertia) e "Importar quadro" no Início, ao lado de "Novo quadro".
 
 ### Próximas rodadas
 

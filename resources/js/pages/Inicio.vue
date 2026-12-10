@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
 import { Archive, Users } from '@lucide/vue';
+import ImportarQuadro from '@/components/quadros/ImportarQuadro.vue';
 import NovoQuadro from '@/components/quadros/NovoQuadro.vue';
 import Heading from '@/components/Heading.vue';
 import { inicio } from '@/routes';
@@ -40,7 +41,10 @@ defineOptions({
                     :title="$t('Seus quadros')"
                     :description="$t('Quadros dos quais você é membro.')"
                 />
-                <NovoQuadro />
+                <div class="flex flex-wrap gap-2">
+                    <ImportarQuadro />
+                    <NovoQuadro />
+                </div>
             </div>
 
             <p

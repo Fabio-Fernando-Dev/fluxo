@@ -212,6 +212,7 @@ return [
         'idioma' => 'language',
         'fuso_horario' => 'time zone',
         'papel_id' => 'role',
+        'arquivo' => 'file',
         'user_id' => 'person',
     ],
 
