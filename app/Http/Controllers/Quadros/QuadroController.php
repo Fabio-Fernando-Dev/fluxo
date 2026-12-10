@@ -12,6 +12,8 @@ use App\Models\Papel;
 use App\Models\Quadro;
 use App\Models\QuadroMembro;
 use App\Models\User;
+use App\Suporte\FusoHorario;
+use App\Suporte\Markdown;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -37,10 +39,25 @@ class QuadroController extends Controller
 
     public function show(Request $request, Quadro $quadro): Response
     {
+        return $this->pagina($request, $quadro);
+    }
+
+    /**
+     * O quadro com a janela de um cartão aberta: o cartão tem endereço próprio
+     * (D52). Cartão de outro quadro, ou excluído, dá 404 (D63).
+     */
+    public function cartao(Request $request, Quadro $quadro, Cartao $cartao): Response
+    {
+        return $this->pagina($request, $quadro, $cartao);
+    }
+
+    private function pagina(Request $request, Quadro $quadro, ?Cartao $aberto = null): Response
+    {
         Gate::authorize('view', $quadro);
 
         /** @var User $usuario */
         $usuario = $request->user();
+        $fuso = FusoHorario::da($request);
 
         $podeGerenciarMembros = $usuario->can('gerenciarMembros', $quadro);
 
@@ -69,12 +86,27 @@ class QuadroController extends Controller
                 'cartoes' => $lista->cartoes->map(fn (Cartao $cartao) => [
                     'id' => $cartao->id,
                     'titulo' => $cartao->titulo,
+                    'entrega' => $cartao->data_entrega?->toDateString(),
+                    'atrasado' => $cartao->estaAtrasado($fuso),
+                    'temDescricao' => $cartao->descricao !== null,
                 ]),
             ]);
 
         return Inertia::render('quadros/Quadro', [
             'quadro' => ['id' => $quadro->id, 'nome' => $quadro->nome],
             'listas' => $listas,
+            'cartao' => $aberto === null ? null : [
+                'id' => $aberto->id,
+                'titulo' => $aberto->titulo,
+                'lista' => $aberto->lista->nome,
+                'descricao' => $aberto->descricao,
+                // Convertido no servidor, já seguro para exibir (D33).
+                'descricaoHtml' => $aberto->descricao === null ? null : Markdown::paraHtml($aberto->descricao),
+                'entrega' => $aberto->data_entrega?->toDateString(),
+                'atrasado' => $aberto->estaAtrasado($fuso),
+                'criador' => $aberto->criador?->name,
+                'criadoEm' => $aberto->created_at->toIso8601String(),
+            ],
             'membros' => $membros,
             // O que a pessoa pode fazer aqui; o Administrador pode tudo (D69).
             'permissoes' => collect(Permissao::cases())

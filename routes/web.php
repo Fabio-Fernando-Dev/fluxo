@@ -28,6 +28,9 @@ Route::middleware(['auth'])->group(function () {
 
         Route::post('quadros/{quadro}/listas/{lista}/cartoes', [CartaoController::class, 'store'])->name('quadros.cartoes.store');
         Route::patch('quadros/{quadro}/cartoes/{cartao}', [CartaoController::class, 'update'])->name('quadros.cartoes.update');
+        Route::get('quadros/{quadro}/cartoes/{cartao}', [QuadroController::class, 'cartao'])->name('quadros.cartoes.show');
+        Route::patch('quadros/{quadro}/cartoes/{cartao}/descricao', [CartaoController::class, 'descricao'])->name('quadros.cartoes.descricao');
+        Route::patch('quadros/{quadro}/cartoes/{cartao}/entrega', [CartaoController::class, 'entrega'])->name('quadros.cartoes.entrega');
         Route::patch('quadros/{quadro}/cartoes/{cartao}/mover', [CartaoController::class, 'mover'])->name('quadros.cartoes.mover');
         Route::delete('quadros/{quadro}/cartoes/{cartao}', [CartaoController::class, 'destroy'])->name('quadros.cartoes.destroy');
     });

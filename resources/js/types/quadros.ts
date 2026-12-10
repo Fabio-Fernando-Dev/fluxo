@@ -22,6 +22,23 @@ export type Candidato = {
 export type ResumoDoCartao = {
     id: number;
     titulo: string;
+    entrega: string | null;
+    atrasado: boolean;
+    temDescricao: boolean;
+};
+
+// O cartão aberto na janela (D52). O HTML da descrição vem pronto e seguro
+// do servidor (D33).
+export type DetalheDoCartao = {
+    id: number;
+    titulo: string;
+    lista: string;
+    descricao: string | null;
+    descricaoHtml: string | null;
+    entrega: string | null;
+    atrasado: boolean;
+    criador: string | null;
+    criadoEm: string | null;
 };
 
 export type ListaDoQuadro = {

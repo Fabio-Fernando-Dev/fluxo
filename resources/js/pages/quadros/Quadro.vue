@@ -4,6 +4,7 @@ import { Check, Pencil, X } from '@lucide/vue';
 import { computed, ref, watch, watchEffect } from 'vue';
 import Draggable from 'vuedraggable';
 import ColunaLista from '@/components/quadros/ColunaLista.vue';
+import JanelaCartao from '@/components/quadros/JanelaCartao.vue';
 import NovaLista from '@/components/quadros/NovaLista.vue';
 import PainelMembros from '@/components/quadros/PainelMembros.vue';
 import InputError from '@/components/InputError.vue';
@@ -14,6 +15,7 @@ import { show, update } from '@/routes/quadros';
 import { mover as moverLista } from '@/routes/quadros/listas';
 import type {
     Candidato,
+    DetalheDoCartao,
     ListaDoQuadro,
     Membro,
     Papel,
@@ -23,6 +25,7 @@ import type {
 const props = defineProps<{
     quadro: { id: number; nome: string };
     listas: ListaDoQuadro[];
+    cartao: DetalheDoCartao | null;
     membros: Membro[];
     permissoes: string[];
     papeis: Papel[];
@@ -191,5 +194,13 @@ const aoMoverLista = (evento: {
                 </p>
             </template>
         </Draggable>
+
+        <JanelaCartao
+            v-if="cartao"
+            :key="cartao.id"
+            :quadro-id="quadro.id"
+            :cartao="cartao"
+            :pode="podeNoQuadro"
+        />
     </div>
 </template>

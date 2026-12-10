@@ -203,7 +203,7 @@ Cada etapa termina com algo que funciona e pode ser testado em localhost, com os
 | 4 ✅ | Quadros, membros e permissões | Tabelas `quadros`, `permissoes`, `papeis`, `papel_permissao`, `quadro_membros`; os quatro papéis padrão; Policies e `Gate::before` do Administrador; tela de início; criar quadro (criador vira Gerente); painel de membros; regra do último gestor | D7, D10, D20, D21, D22, D26, D30, D69, D70 | Matriz de permissões × papéis testada; Administrador sem ser membro testado; D22 testada |
 | 5 ✅ | Listas e cartões | Tabelas `listas` e `cartoes`; criar, renomear e excluir listas e cartões; tela do quadro; limites dos campos | D3 (núcleo), D37, D60, D63, D76 | CRUD completo com permissões e eventos, testado |
 | 6 ✅ | Ordenação | Arrastar e soltar com `vuedraggable`; ações de movimento por intenção para cartões e listas | D4, D5 | Movimentos simultâneos de itens diferentes não se sobrescrevem (testado); funciona por toque |
-| 7 | Detalhe do cartão | Janela do cartão com endereço próprio; descrição em Markdown seguro; data de entrega com destaque de atraso; salvamento automático por campo; datas no formato do idioma | D31, D33, D52, D77, D78, D79 | Markdown malicioso é neutralizado (testado); atraso respeita o fuso de quem vê |
+| 7 ✅ | Detalhe do cartão | Janela do cartão com endereço próprio; descrição em Markdown seguro; data de entrega com destaque de atraso; salvamento automático por campo; datas no formato do idioma | D31, D33, D52, D77, D78, D79 | Markdown malicioso é neutralizado (testado); atraso respeita o fuso de quem vê |
 | 8 | Backup | Cópia diária às 3 h (Brasília) com `VACUUM INTO`, mantendo 14 dias | D24, D75 | Comando gera a cópia e apaga as antigas (testado) |
 | 9 | Fechamento | Revisão das traduções em inglês e espanhol; revisão da interface no celular; guia de como rodar localmente | D11, D53 | Todos os testes passam; MVP navegável de ponta a ponta nos três idiomas |
 
@@ -295,6 +295,16 @@ Cada etapa termina com algo que funciona e pode ser testado em localhost, com os
 - Front: a página guarda uma cópia local das listas, que o arrastar altera na hora; a resposta do servidor substitui a cópia pela ordem salva (inclusive quando ele recusa). Listas se arrastam pelo título; cartões, pelo corpo, exceto campos e botões e o cartão em edição. Sem a permissão, o arrastar fica desligado.
 - Toque: `delay` de 200 ms só no toque (`delayOnTouchOnly`), para a rolagem não virar arraste. **Ainda não testado com o dedo num aparelho real**: o navegador de teste simula a tela de celular, mas envia mouse. Fica para a revisão de celular da etapa 9.
 - Teste no navegador: um erro só aparecia na tela (o `structuredClone` não copia os objetos reativos do Vue e a página do quadro ficava em branco); trocado por uma cópia simples. Os testes Pest não renderizam o front, então não o pegaram.
+
+### Notas de implementação (etapa 7)
+
+- Decisões tomadas ao aprovar a etapa: imagens no Markdown viram só o texto alternativo; links abrem em outra aba com `rel="nofollow noopener noreferrer"`; editor de texto simples, sem barra nem pré-visualização; responsáveis, etiquetas, comentários, checklist, arquivar e histórico ficam fora (D29); o atraso é calculado no servidor, no fuso de quem vê.
+- Rota `GET quadros/{quadro}/cartoes/{cartao}` (`quadros.cartoes.show`): a mesma página do quadro com a prop `cartao` preenchida, e a janela por cima. Fechar volta para `quadros.show`. Cartão de outro quadro, excluído ou de lista excluída dá 404.
+- Ações `AlterarDescricaoDoCartao` (texto vazio limpa) e `AlterarDataDeEntregaDoCartao`, com os eventos `DescricaoDoCartaoAlterada` e `DataDeEntregaDoCartaoAlterada`; o título reusa `RenomearCartao`. Rotas `PATCH …/cartoes/{cartao}/descricao` e `…/entrega`, com `editar_cartoes`. Salvar sem mudar não grava evento.
+- Data de entrega: formato `AAAA-MM-DD`, só anos de 2000 a 2099. O campo de data salva ao sair dele (D79), não a cada mudança: no teste no navegador, digitar o ano dígito a dígito gravava 0002, 0020, 0202 e 2026, um evento para cada.
+- `App\Suporte\Markdown::paraHtml()`: `Str::markdown()` com `html_input = escape`, `allow_unsafe_links = false`, a extensão de links externos e um renderizador que troca imagens pelo texto alternativo. HTML digitado aparece como texto; link bloqueado vira `<a>` sem endereço, mostrado como texto comum.
+- `Cartao::estaAtrasado($fuso)`: data de entrega anterior a hoje no fuso efetivo de quem vê (`FusoHorario::da`, D75). Vence hoje não é atraso. No quadro, o cartão mostra a data (vermelha se atrasada) e um ícone quando tem descrição.
+- Front: `JanelaCartao.vue` sobre o `Dialog` do kit. Ao abrir, o foco vai para o botão de fechar, para nada ser editado sem querer; Esc dentro de um campo só sai dele (e salva), fora dele fecha a janela. Os salvamentos usam `async` do Inertia para não serem cancelados ao fechar a janela logo em seguida. Datas formatadas com `useFormatarDia` e `useFormatarDataHora` (`resources/js/lib/datas.ts`, D78).
 
 ### Próximas rodadas
 

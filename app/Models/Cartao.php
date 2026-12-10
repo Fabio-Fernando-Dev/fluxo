@@ -61,4 +61,13 @@ class Cartao extends Model
     {
         return $this->belongsTo(User::class, 'criado_por');
     }
+
+    /**
+     * Atrasado = data de entrega anterior a hoje no fuso de quem vê (D31).
+     */
+    public function estaAtrasado(string $fuso): bool
+    {
+        return $this->data_entrega !== null
+            && $this->data_entrega->toDateString() < now($fuso)->toDateString();
+    }
 }
