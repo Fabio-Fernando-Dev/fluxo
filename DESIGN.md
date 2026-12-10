@@ -204,7 +204,7 @@ Cada etapa termina com algo que funciona e pode ser testado em localhost, com os
 | 5 ✅ | Listas e cartões | Tabelas `listas` e `cartoes`; criar, renomear e excluir listas e cartões; tela do quadro; limites dos campos | D3 (núcleo), D37, D60, D63, D76 | CRUD completo com permissões e eventos, testado |
 | 6 ✅ | Ordenação | Arrastar e soltar com `vuedraggable`; ações de movimento por intenção para cartões e listas | D4, D5 | Movimentos simultâneos de itens diferentes não se sobrescrevem (testado); funciona por toque |
 | 7 ✅ | Detalhe do cartão | Janela do cartão com endereço próprio; descrição em Markdown seguro; data de entrega com destaque de atraso; salvamento automático por campo; datas no formato do idioma | D31, D33, D52, D77, D78, D79 | Markdown malicioso é neutralizado (testado); atraso respeita o fuso de quem vê |
-| 8 | Backup | Cópia diária às 3 h (Brasília) com `VACUUM INTO`, mantendo 14 dias | D24, D75 | Comando gera a cópia e apaga as antigas (testado) |
+| 8 ✅ | Backup | Cópia diária às 3 h (Brasília) com `VACUUM INTO`, mantendo 14 dias | D24, D75 | Comando gera a cópia e apaga as antigas (testado) |
 | 9 | Fechamento | Revisão das traduções em inglês e espanhol; revisão da interface no celular; guia de como rodar localmente | D11, D53 | Todos os testes passam; MVP navegável de ponta a ponta nos três idiomas |
 
 ---
@@ -305,6 +305,15 @@ Cada etapa termina com algo que funciona e pode ser testado em localhost, com os
 - `App\Suporte\Markdown::paraHtml()`: `Str::markdown()` com `html_input = escape`, `allow_unsafe_links = false`, a extensão de links externos e um renderizador que troca imagens pelo texto alternativo. HTML digitado aparece como texto; link bloqueado vira `<a>` sem endereço, mostrado como texto comum.
 - `Cartao::estaAtrasado($fuso)`: data de entrega anterior a hoje no fuso efetivo de quem vê (`FusoHorario::da`, D75). Vence hoje não é atraso. No quadro, o cartão mostra a data (vermelha se atrasada) e um ícone quando tem descrição.
 - Front: `JanelaCartao.vue` sobre o `Dialog` do kit. Ao abrir, o foco vai para o botão de fechar, para nada ser editado sem querer; Esc dentro de um campo só sai dele (e salva), fora dele fecha a janela. Os salvamentos usam `async` do Inertia para não serem cancelados ao fechar a janela logo em seguida. Datas formatadas com `useFormatarDia` e `useFormatarDataHora` (`resources/js/lib/datas.ts`, D78).
+
+### Notas de implementação (etapa 8)
+
+- Decisões tomadas ao aprovar a etapa: os 14 dias contam pela **data no nome** do arquivo (não pela data de modificação); várias cópias no mesmo dia ficam todas; sem compactação; sem comando de restaurar; snapshots fora do servidor (D44) só na VPS, fora do MVP local.
+- Comando `fluxo:backup`: `VACUUM INTO` para `storage/app/backups/fluxo-AAAA-MM-DD-HHMMSS.sqlite` (data e hora em UTC), conferência com `PRAGMA integrity_check` (cópia com problema é apagada e o comando falha) e limpeza das cópias com data anterior a hoje menos 14 dias. Arquivos fora desse padrão de nome não são tocados. Recusa banco que não seja SQLite em arquivo. Grava uma linha no log; não grava evento de domínio, pois não muda dados.
+- Pasta e dias em `config/fluxo.php` (`fluxo.backups.pasta`, `fluxo.backups.dias`). `storage/app/backups/` já fica fora do git pelo `.gitignore` de `storage/app`.
+- Agendado todo dia às 3 h de Brasília (`routes/console.php`), meia hora antes da limpeza de contas pendentes, sem rodar em dobro. Localmente, só com `php artisan schedule:work`.
+- **Restaurar:** parar o sistema (servidor e `schedule:work`), copiar o arquivo escolhido para `database/database.sqlite` e apagar `database/database.sqlite-wal` e `database/database.sqlite-shm`, se existirem. A cópia sai em modo de diário comum; o sistema volta ao WAL ao abrir o banco. Entra no guia da etapa 9.
+- Nos testes, o backup usa uma conexão própria para um SQLite em pasta temporária: o `RefreshDatabase` abre uma transação na conexão padrão, e o `VACUUM` não roda dentro de transação.
 
 ### Próximas rodadas
 
